@@ -1,5 +1,5 @@
 resource "github_repository" "repos" {
-  for_each = local.repos
+  for_each = local.active_repos
 
   name        = each.key
   description = each.value.description
@@ -25,6 +25,25 @@ resource "github_repository" "repos" {
 
     # GitHub auto-initialises repos; ignore the resulting commit.
     ignore_changes = [auto_init]
+  }
+}
+
+# ---------------------------------------------------------------------------
+# Archived repos are read-only on GitHub: the API accepts settings edits but
+# silently drops them, so they would show as permanent drift. Keep them in
+# state (and protected from destroy) but never try to change them.
+# ---------------------------------------------------------------------------
+resource "github_repository" "archived" {
+  for_each = local.archived_repos
+
+  name        = each.key
+  description = each.value.description
+  visibility  = each.value.visibility
+  archived    = true
+
+  lifecycle {
+    prevent_destroy = true
+    ignore_changes  = all
   }
 }
 

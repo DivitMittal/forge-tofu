@@ -1,11 +1,11 @@
 output "node_ids" {
   description = "Map of repo name to GitHub node_id, consumed by the branch-protection module."
-  value       = { for k, r in github_repository.repos : k => r.node_id }
+  value       = { for k, r in merge(github_repository.repos, github_repository.archived) : k => r.node_id }
 }
 
 output "repo_urls" {
   description = "HTML URLs for all managed repositories."
-  value       = { for k, r in github_repository.repos : k => r.html_url }
+  value       = { for k, r in merge(github_repository.repos, github_repository.archived) : k => r.html_url }
 }
 
 output "private_repos" {
