@@ -52,7 +52,7 @@ in {
     "quant-nixCfg" = {
       description = "Experimental sandbox + Nix home-manager modules/packages for open-source algo trading and quant workflows, for infra-nixCfg";
       homepage_url = "https://deepwiki.com/DivitMittal/quant-nixCfg";
-      visibility = "public";
+      visibility = "private";
       topics = ["algo-trading" "flake" "flake-parts" "home-manager" "nix" "openalgo" "quant" "trading"];
       delete_branch_on_merge = true;
       existing = false; # not yet created on GitHub — let Terraform create it, don't try to import it
