@@ -7,9 +7,41 @@
 import {
   # Only import repos that pre-existed Terraform. Repos with existing = false
   # are created fresh by Terraform and need no import.
-  for_each = { for k, v in local.repos : k => v if try(v.existing, true) }
+  for_each = { for k, v in local.repos : k => v if try(v.existing, true) && !try(v.archived, false) }
   to       = module.repositories.github_repository.repos[each.key]
   id       = each.key
+}
+
+import {
+  for_each = { for k, v in local.repos : k => v if try(v.existing, true) && try(v.archived, false) }
+  to       = module.repositories.github_repository.archived[each.key]
+  id       = each.key
+}
+
+# Archived repos moved to an ignore-all resource so read-only settings never drift.
+moved {
+  from = module.repositories.github_repository.repos["kanata-service"]
+  to   = module.repositories.github_repository.archived["kanata-service"]
+}
+moved {
+  from = module.repositories.github_repository.repos["sync-android"]
+  to   = module.repositories.github_repository.archived["sync-android"]
+}
+moved {
+  from = module.repositories.github_repository.repos["sync-macOS"]
+  to   = module.repositories.github_repository.archived["sync-macOS"]
+}
+moved {
+  from = module.repositories.github_repository.repos["git-fun"]
+  to   = module.repositories.github_repository.archived["git-fun"]
+}
+moved {
+  from = module.repositories.github_repository.repos["employee-management"]
+  to   = module.repositories.github_repository.archived["employee-management"]
+}
+moved {
+  from = module.repositories.github_repository.repos["Hulk"]
+  to   = module.repositories.github_repository.archived["Hulk"]
 }
 
 # ---------------------------------------------------------------------------
@@ -75,4 +107,3 @@ module "actions_environments" {
 
   depends_on = [module.repositories]
 }
-
