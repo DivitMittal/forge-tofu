@@ -57,5 +57,9 @@
         systems.follows = "systems";
       };
     };
+    infra-nixCfg = {
+      url = "github:DivitMittal/infra-nixCfg";
+      flake = false;
+    };
   };
 }
