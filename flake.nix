@@ -1,5 +1,5 @@
 {
-  description = "{project-name} flake";
+  description = "forge-tofu flake";
 
   outputs = inputs: let
     inherit (inputs.flake-parts.lib) mkFlake;
@@ -17,7 +17,6 @@
             else inputs.nixpkgs
           ) {
             inherit system;
-            config.allowUnfree = true; ## Terraform is BSL Licensed
           };
       };
     });
@@ -57,6 +56,10 @@
         nixpkgs.follows = "nixpkgs";
         systems.follows = "systems";
       };
+    };
+    infra-nixCfg = {
+      url = "github:DivitMittal/infra-nixCfg";
+      flake = false;
     };
   };
 }

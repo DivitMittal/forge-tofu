@@ -4,7 +4,9 @@
 ## DivitMittal repo list — edit here, then run `terragrunt plan`.
 ##
 ## Schema (per repo): description, homepage_url, visibility, topics,
-## delete_branch_on_merge. Optional: archived, has_issues, existing.
+## delete_branch_on_merge. Optional: archived, has_issues, existing,
+## workflow_permissions ("read" default | "write"), actions_can_create_prs
+## (default true).
 ## Sparse maps are intentional — the consuming module uses `try(...)` for
 ## absent keys, so omit fields that should fall back to their defaults.
 _: let
@@ -20,10 +22,10 @@ in {
     ## ── Nix / Infrastructure ─────────────────────────────────────────────────
 
     "forge-tofu" = {
-      description = "Terraform project that declaratively manages the DivitMittal GitHub organization's repositories and branch protections via the GitHub provider";
+      description = "OpenTofu + Terragrunt project that declaratively manages repositories, branch protections, and Actions environments across GitHub, GitLab, Codeberg, gitea.com, and SourceHut";
       homepage_url = "https://deepwiki.com/DivitMittal/forge-tofu";
       visibility = "public";
-      topics = ["flake-parts" "github" "nix" "terraform" "terragrunt"];
+      topics = ["codeberg" "flake-parts" "gitea" "github" "gitlab" "infrastructure-as-code" "nix" "opentofu" "sourcehut" "terragrunt" "terranix"];
       delete_branch_on_merge = true;
     };
     "infra-nixCfg" = {
@@ -50,7 +52,7 @@ in {
     "quant-nixCfg" = {
       description = "Experimental sandbox + Nix home-manager modules/packages for open-source algo trading and quant workflows, for infra-nixCfg";
       homepage_url = "https://deepwiki.com/DivitMittal/quant-nixCfg";
-      visibility = "public";
+      visibility = "private";
       topics = ["algo-trading" "flake" "flake-parts" "home-manager" "nix" "openalgo" "quant" "trading"];
       delete_branch_on_merge = true;
       existing = false; # not yet created on GitHub — let Terraform create it, don't try to import it
@@ -120,14 +122,14 @@ in {
       description = "RAG-enhanced LLaMa-like transformer neural network based LLM for assistance on programming languages/frameworks' documentations.";
       homepage_url = "https://deepwiki.com/DivitMittal/DocAssist-LLM";
       visibility = "public";
-      topics = ["artifical-intelligense" "deep-learning" "flake-parts" "llama" "llm" "nix" "pytorch" "rag" "transformers"];
+      topics = ["artificial-intelligence" "deep-learning" "flake-parts" "llama" "llm" "nix" "pytorch" "rag" "transformers"];
       delete_branch_on_merge = true;
     };
     "CARLA-Autonomous-Driving" = {
       description = "Via high-fidelity CARLA vehicle simulator & deep semantic segmentation, data from RGBA cameras and LiDAR sensors are combined to achieve comprehensive environmental awareness";
       homepage_url = "https://deepwiki.com/DivitMittal/CARLA-Autonomous-Driving";
       visibility = "public";
-      topics = ["autonoumous-driving" "carla-simulator" "deep-learning" "pygame" "semantic-segmentation"];
+      topics = ["autonomous-driving" "carla-simulator" "deep-learning" "pygame" "semantic-segmentation"];
       delete_branch_on_merge = true;
     };
     "Driver-Drowsiness-Detection" = {
@@ -223,6 +225,8 @@ in {
       visibility = "public";
       topics = ["nextjs" "nix" "reactjs" "shadcn-ui" "tailwindcss"];
       delete_branch_on_merge = true;
+      ## gen-sitemap.yml pushes commits without declaring `permissions:`.
+      workflow_permissions = "write";
     };
     "AudioResSwitcher-Raycast" = {
       description = "Control audio quality with precision. Switch sample rates, bit depth, and formats for input/output devices. Monitor current bitrate in menubar.";
@@ -232,17 +236,25 @@ in {
       delete_branch_on_merge = true;
     };
     "android-kvm" = {
-      description = "Android KVM setup experiments, configuration notes, and virtualization research.";
+      description = "USB Android software KVM for sharing a Mac's keyboard and mouse with an Android device, backed by scrcpy";
       homepage_url = "https://deepwiki.com/DivitMittal/android-kvm";
       visibility = "public";
-      topics = [];
+      topics = ["android" "flake-parts" "kvm" "nix" "rust" "scrcpy" "software-kvm" "usb"];
       delete_branch_on_merge = false;
     };
     "pedal-thoughtd" = {
       description = "Capture developer thoughts from a foot pedal over Arduino serial events; Rust daemon owns recording, STT, cleanup, and note writing.";
+      homepage_url = "https://deepwiki.com/DivitMittal/pedal-thoughtd";
       visibility = "private";
-      topics = [];
+      topics = ["arduino" "developer-productivity" "foot-pedal" "local-first" "nix" "ollama" "rust" "speech-to-text" "whisper"];
       delete_branch_on_merge = false;
+    };
+    "wled-assitant" = {
+      description = "ESP32-S3 WLED desk ambient light: stock WLED v16.0.1 + usermod for TXS0108E OE, HTU21D and MQTT/HA, with HyperHDR Adalight over native USB";
+      homepage_url = "https://deepwiki.com/DivitMittal/wled-assitant";
+      visibility = "public";
+      topics = ["adalight" "esp32-s3" "flake-parts" "home-assistant" "hyperhdr" "nix" "platformio" "wled"];
+      delete_branch_on_merge = true;
     };
 
     ## ── Dotfiles / Sync ──────────────────────────────────────────────────────
@@ -251,7 +263,7 @@ in {
       description = "~/.* (Windows)";
       homepage_url = "https://deepwiki.com/DivitMittal/sync-windows";
       visibility = "public";
-      topics = ["dotfiles" "dotfiles-windows" "flake-parts" "nix" "powershell" "windows-10" "windows-11" "flake-parts" "flakes" "nix"];
+      topics = ["dotfiles" "dotfiles-windows" "flake-parts" "flakes" "nix" "powershell" "windows-10" "windows-11"];
       delete_branch_on_merge = false;
     };
     "playbooks-4-windows" = {
@@ -265,7 +277,7 @@ in {
     ## ── Profile / Meta ───────────────────────────────────────────────────────
 
     "CV-nixCfg" = {
-      description = "Curriculum Vitae — LaTeX source, compiled PDFs, markdown fragments for AI agents, and Claude Code configuration; tooling managed by flake-parts with a Nix devshell providing the TeX Live environment";
+      description = "Curriculum Vitae: LaTeX source, compiled PDFs, markdown fragments for AI agents, and Claude Code configuration; tooling managed by flake-parts with a Nix devshell providing the TeX Live environment";
       homepage_url = "https://deepwiki.com/DivitMittal/CV-nixCfg";
       visibility = "public";
       topics = ["claude-code" "cv" "flake-parts" "latex" "markdown" "nix" "pdf" "resume" "texlive"];
@@ -275,7 +287,7 @@ in {
       description = "Personal CV data for DivitMittal/CV-nixCfg";
       homepage_url = "https://deepwiki.com/DivitMittal/cv-data";
       visibility = "private";
-      topics = [];
+      topics = ["cv" "europass" "latex" "resume"];
       delete_branch_on_merge = false;
     };
     "DivitMittal" = {
@@ -320,7 +332,7 @@ in {
       description = "My first app on GitHub!";
       homepage_url = "https://deepwiki.com/DivitMittal/git-fun";
       visibility = "public";
-      topics = [];
+      topics = ["swift"];
       delete_branch_on_merge = false;
     };
     "employee-management" = mkArchived {
@@ -334,7 +346,7 @@ in {
       description = "Green or Red, Which one is your one?????";
       homepage_url = "https://deepwiki.com/DivitMittal/Hulk";
       visibility = "public";
-      topics = [];
+      topics = ["ios" "swift" "xcode"];
       delete_branch_on_merge = false;
     };
   };
@@ -356,9 +368,41 @@ in {
         secrets = {
           AWESOME_GITHUB_TOKEN = "awesome_github_token";
           AWESOME_CODEBERG_TOKEN = "awesome_codeberg_token";
+          AWESOME_GITEA_TOKEN = "awesome_gitea_token";
           AWESOME_GITLAB_TOKEN = "awesome_gitlab_token";
         };
         variables = {};
+      };
+    };
+
+    ## infra-nixCfg's CI environment. It existed long before forge-tofu, so it
+    ## is imported (`existing = true`) rather than created; its settings match
+    ## the module defaults, so adoption is a no-op on the environment itself.
+    ## Applying overwrites each live secret with its decrypted age file, so the
+    ## age files must hold the current values (or freshly rotated ones).
+    "infra-nixCfg" = {
+      dev = {
+        existing = true;
+        # Existing values remain untouched until their encrypted sources exist.
+        secrets = {
+          ATTIC_TOKEN = "infra_nixcfg_attic_token";
+          TS_OAUTH_CLIENT_ID = "infra_nixcfg_ts_oauth_client_id";
+          TS_OAUTH_SECRET = "infra_nixcfg_ts_oauth_secret";
+        };
+        pending_secrets = {
+          CACHIX_AUTH_TOKEN = "infra_nixcfg_cachix_auth_token";
+          PAT = "infra_nixcfg_pat";
+          SSH_PRIVATE_KEY = "infra_nixcfg_ssh_private_key";
+          ATTIC_DARWIN_TOKEN = "infra_nixcfg_attic_darwin_token";
+        };
+        ## Both values are public (an age recipient and a Nix signing key),
+        ## so they live in plaintext here once known. Until then the live
+        ## variables stay unmanaged and untouched.
+        variables = {};
+        pending_variables = ["CACHE_ARTIFACT_RECIPIENT" "DARWIN_CACHE_PUBLIC_KEY"];
+        ## Already set on GitHub: imported, not created, once moved into
+        ## `variables` (creating an existing variable is a 409).
+        existing_variables = ["CACHE_ARTIFACT_RECIPIENT"];
       };
     };
   };
