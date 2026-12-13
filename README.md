@@ -4,6 +4,7 @@
     <a href='https://opentofu.org/'><img src='https://img.shields.io/badge/OpenTofu-%3E%3D1.10-FFDA18?style=for-the-badge&logo=opentofu'/></a>
     <a href='https://terragrunt.gruntwork.io/'><img src='https://img.shields.io/badge/Terragrunt-run_--all-5C4EE5?style=for-the-badge'/></a>
     <a href='https://terranix.org/'><img src='https://img.shields.io/badge/Terranix-Nix_→_JSON-5277C3?style=for-the-badge&logo=nixos&logoColor=white'/></a>
+    <a href='https://github.com/DivitMittal/forge-tofu/blob/main/LICENSE'><img src='https://img.shields.io/static/v1.svg?style=for-the-badge&label=License&message=HONCL--1.0&logo=unlicense'/></a>
     <br>
     <a href="https://github.com/DivitMittal/forge-tofu/actions/workflows/flake-check.yml"><img src="https://github.com/DivitMittal/forge-tofu/actions/workflows/flake-check.yml/badge.svg" alt="nix flake check"/></a>
     <a href="https://github.com/DivitMittal/forge-tofu/actions/workflows/flake-lock-update.yml"><img src="https://github.com/DivitMittal/forge-tofu/actions/workflows/flake-lock-update.yml/badge.svg" alt="flake.lock update"/></a>
