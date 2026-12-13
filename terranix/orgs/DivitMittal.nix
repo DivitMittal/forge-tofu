@@ -99,6 +99,14 @@ in {
       topics = ["flake" "flake-parts" "haskell" "home-manager" "livecoding" "music" "nix" "supercollider" "tidalcycles"];
       delete_branch_on_merge = true;
     };
+    "nix-android-extensions" = {
+      description = "Typed nix-android extension modules and Python reconcilers (KOReader, keyboard, KernelSU, app prefs) for declarative Android devices, used by infra-nixCfg";
+      homepage_url = "https://deepwiki.com/DivitMittal/nix-android-extensions";
+      visibility = "public";
+      topics = ["android" "flake-parts" "kernelsu" "nix" "nix-android" "python"];
+      delete_branch_on_merge = true;
+      existing = false;
+    };
 
     ## ── AI / Machine Learning ────────────────────────────────────────────────
 
