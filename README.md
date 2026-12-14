@@ -59,7 +59,7 @@ The GitHub token falls back to `GITHUB_TOKEN`, then to `gh auth token`. Every ot
 Requirements:
 
 - [Nix](https://nixos.org/) with flakes enabled.
-- A checkout of `infra-nixCfg-secrets` at `../../Cfgs/infra-nixCfg-secrets` and its agenix key at `~/.ssh/agenix/id_ed25519`. Use `FORGE_TOFU_SECRETS_REPO` / `FORGE_TOFU_AGE_IDENTITY` to point elsewhere.
+- A checkout of `infra-nixCfg-secrets` at `../../Cfgs/infra-nixCfg-secrets` and its post-quantum agenix key at `~/.ssh/agenix/id_mlkem`. Use `FORGE_TOFU_SECRETS_REPO` / `FORGE_TOFU_AGE_IDENTITY` to point elsewhere.
 
 ```bash
 nix develop               # or: direnv allow
