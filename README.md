@@ -99,7 +99,10 @@ Each forge supports a different set of fields:
 | `homepage_url`                                  |   ✓    |        |          ✓           |           |
 | `archived`, `has_issues`                        |   ✓    |   ✓    |          ✓           |           |
 | `workflow_permissions`, `actions_can_create_prs`|   ✓    |        |                      |           |
+| `renamed_from`                                  |   ✓    |        |                      |           |
 | `locals.protected_branches` (`{ branch = … }`)  |        |   ✓    |          ✓           |           |
+
+To rename a GitHub repo that already exists, key the entry by the new name and set `renamed_from = "old-name"`: the import reads the repo under its old name and the apply renames it in place. Drop `renamed_from` once that apply has run.
 
 GitLab `visibility` also accepts `"internal"`. A ready-made `modules/branch-protection` exists for GitHub but the `DivitMittal` unit doesn't use it yet.
 

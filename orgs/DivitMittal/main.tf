@@ -6,10 +6,12 @@
 # ---------------------------------------------------------------------------
 import {
   # Only import repos that pre-existed Terraform. Repos with existing = false
-  # are created fresh by Terraform and need no import.
+  # are created fresh by Terraform and need no import. A repo with
+  # `renamed_from` is imported under its current GitHub name; `name = each.key`
+  # then renames it in place on apply.
   for_each = { for k, v in local.repos : k => v if try(v.existing, true) && !try(v.archived, false) }
   to       = module.repositories.github_repository.repos[each.key]
-  id       = each.key
+  id       = try(each.value.renamed_from, each.key)
 }
 
 import {

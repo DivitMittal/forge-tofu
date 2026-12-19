@@ -25,6 +25,7 @@ ORGS = {
 ALLOWED_KEYS = {
     "description", "homepage_url", "visibility", "topics", "delete_branch_on_merge",
     "archived", "has_issues", "existing", "workflow_permissions", "actions_can_create_prs",
+    "renamed_from",
 }
 TOPIC = re.compile(r"^[a-z0-9][a-z0-9-]{0,49}$")  # GitHub's topic rule
 REPO_NAME = re.compile(r"^[A-Za-z0-9._-]{1,100}$")
@@ -103,6 +104,21 @@ def test_github_workflow_settings(github):
         assert r.get("workflow_permissions", "read") in {"read", "write"}, name
         assert isinstance(r.get("actions_can_create_prs", True), bool), name
         assert isinstance(r["delete_branch_on_merge"], bool), name
+
+
+def test_renames_import_an_existing_repo(github):
+    # main.tf imports a renamed repo under `renamed_from`, then renames it to the key.
+    repos = github["repos"]
+    lowered = {n.lower() for n in repos}
+    for name, r in repos.items():
+        old = r.get("renamed_from")
+        if old is None:
+            continue
+        assert REPO_NAME.match(old), f"{name}: invalid renamed_from {old!r}"
+        assert old.lower() != name.lower(), f"{name}: renamed_from equals the key"
+        assert old.lower() not in lowered, f"{name}: renamed_from {old!r} is also managed as its own repo"
+        assert r.get("existing", True), f"{name}: renamed_from needs an existing repo to import"
+        assert not r.get("archived"), f"{name}: archived repos are not renamed (ignore_changes = all)"
 
 
 def test_archived_repos_disable_issues(github):
