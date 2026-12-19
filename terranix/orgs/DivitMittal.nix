@@ -6,7 +6,8 @@
 ## Schema (per repo): description, homepage_url, visibility, topics,
 ## delete_branch_on_merge. Optional: archived, has_issues, existing,
 ## workflow_permissions ("read" default | "write"), actions_can_create_prs
-## (default true).
+## (default true), renamed_from (current GitHub name of an existing repo
+## that the next apply renames to this key).
 ## Sparse maps are intentional — the consuming module uses `try(...)` for
 ## absent keys, so omit fields that should fall back to their defaults.
 _: let
@@ -106,6 +107,16 @@ in {
       topics = ["android" "flake-parts" "kernelsu" "nix" "nix-android" "python"];
       delete_branch_on_merge = true;
       existing = false;
+    };
+    "morphe-nexfusion" = {
+      description = "NexFusion .nxb bundles for the M1 Morphe apps, converted from hxreborn/morphe-patches";
+      homepage_url = "https://deepwiki.com/DivitMittal/morphe-nexfusion";
+      visibility = "public";
+      topics = ["android" "flake-parts" "github-actions" "kotlin" "morphe" "nexfusion" "nix" "xposed"];
+      delete_branch_on_merge = true;
+      ## Created by hand as m1-nexfusion; imported under that name, then
+      ## renamed in place. Drop this line once the apply has run.
+      renamed_from = "m1-nexfusion";
     };
 
     ## ── AI / Machine Learning ────────────────────────────────────────────────
