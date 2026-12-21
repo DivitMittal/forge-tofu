@@ -124,7 +124,7 @@ in {
     "answerci" = {
       description = "CLI-first, CI-native LLM visibility observability for open-source projects and technical brands.";
       homepage_url = "https://deepwiki.com/DivitMittal/answerci";
-      visibility = "public";
+      visibility = "private";
       topics = ["answer-engine-optimization" "ci" "generative-engine-optimization" "llm-citation-tracking" "observability" "regression-testing" "rust"];
       delete_branch_on_merge = true;
       existing = false;
@@ -161,7 +161,7 @@ in {
     "HybridTransformer-MFIF" = {
       description = "Implementing Focal Transformer & CrossViT Hybrid for MFIF";
       homepage_url = "https://deepwiki.com/DivitMittal/HybridTransformer-MFIF";
-      visibility = "private";
+      visibility = "public";
       topics = ["computer-vision" "crossvit" "deep-learning" "focal-transformer" "image-fusion" "transformers"];
       delete_branch_on_merge = true;
     };
@@ -224,28 +224,12 @@ in {
       topics = ["dashboard" "flake" "flake-parts" "nix" "python" "streamlit" "uv"];
       delete_branch_on_merge = true;
     };
-    "Lagrangian-Reconstruction" = {
-      description = "Go implementation of Shamir's Secret Sharing via Lagrange interpolation for polynomial reconstruction.";
-      homepage_url = "https://deepwiki.com/DivitMittal/Lagrangian-Reconstruction";
-      visibility = "public";
-      topics = ["direnv" "flakes" "golang" "lagrange-polynomial-interpolation" "nix" "shamir-secret-sharing"];
-      delete_branch_on_merge = true;
-    };
     "hs-faust" = {
       description = "Haskell DSL wrapper for writing DSP files utilizing the Faust's Signal API & Compiler";
       homepage_url = "https://deepwiki.com/DivitMittal/hs-faust";
       visibility = "public";
       topics = ["compilers" "dsl" "flake-parts" "functional-programming" "nix"];
       delete_branch_on_merge = true;
-    };
-    "professionalstay-site" = {
-      description = "Professional Stay Homepage";
-      homepage_url = "https://deepwiki.com/DivitMittal/professionalstay-site";
-      visibility = "public";
-      topics = ["nextjs" "nix" "reactjs" "shadcn-ui" "tailwindcss"];
-      delete_branch_on_merge = true;
-      ## gen-sitemap.yml pushes commits without declaring `permissions:`.
-      workflow_permissions = "write";
     };
     "AudioResSwitcher-Raycast" = {
       description = "Control audio quality with precision. Switch sample rates, bit depth, and formats for input/output devices. Monitor current bitrate in menubar.";
@@ -284,13 +268,6 @@ in {
       visibility = "public";
       topics = ["dotfiles" "dotfiles-windows" "flake-parts" "flakes" "nix" "powershell" "windows-10" "windows-11"];
       delete_branch_on_merge = false;
-    };
-    "playbooks-4-windows" = {
-      description = "Ansible playbooks for Windows configuration management";
-      homepage_url = "https://deepwiki.com/DivitMittal/playbooks-4-windows";
-      visibility = "public";
-      topics = ["ansible" "ansible-playbook" "windows" "windows-10" "windows-11" "nix" "flake-parts" "flakes"];
-      delete_branch_on_merge = true;
     };
 
     ## ── Profile / Meta ───────────────────────────────────────────────────────
@@ -367,6 +344,27 @@ in {
       visibility = "public";
       topics = ["ios" "swift" "xcode"];
       delete_branch_on_merge = false;
+    };
+    "playbooks-4-windows" = mkArchived {
+      description = "Ansible playbooks for Windows configuration management";
+      homepage_url = "https://deepwiki.com/DivitMittal/playbooks-4-windows";
+      visibility = "public";
+      topics = ["ansible" "ansible-playbook" "windows" "windows-10" "windows-11" "nix" "flake-parts" "flakes"];
+      delete_branch_on_merge = true;
+    };
+    "professionalstay-site" = mkArchived {
+      description = "Professional Stay Homepage";
+      homepage_url = "https://deepwiki.com/DivitMittal/professionalstay-site";
+      visibility = "public";
+      topics = ["nextjs" "nix" "reactjs" "shadcn-ui" "tailwindcss"];
+      delete_branch_on_merge = true;
+    };
+    "Lagrangian-Reconstruction" = mkArchived {
+      description = "Go implementation of Shamir's Secret Sharing via Lagrange interpolation for polynomial reconstruction.";
+      homepage_url = "https://deepwiki.com/DivitMittal/Lagrangian-Reconstruction";
+      visibility = "public";
+      topics = ["direnv" "flakes" "golang" "lagrange-polynomial-interpolation" "nix" "shamir-secret-sharing"];
+      delete_branch_on_merge = true;
     };
   };
 

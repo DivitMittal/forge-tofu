@@ -45,6 +45,18 @@ moved {
   from = module.repositories.github_repository.repos["Hulk"]
   to   = module.repositories.github_repository.archived["Hulk"]
 }
+moved {
+  from = module.repositories.github_repository.repos["playbooks-4-windows"]
+  to   = module.repositories.github_repository.archived["playbooks-4-windows"]
+}
+moved {
+  from = module.repositories.github_repository.repos["professionalstay-site"]
+  to   = module.repositories.github_repository.archived["professionalstay-site"]
+}
+moved {
+  from = module.repositories.github_repository.repos["Lagrangian-Reconstruction"]
+  to   = module.repositories.github_repository.archived["Lagrangian-Reconstruction"]
+}
 
 # ---------------------------------------------------------------------------
 # Import existing GitHub Actions environments before managing their secrets.
