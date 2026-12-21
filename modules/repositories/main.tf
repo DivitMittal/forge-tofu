@@ -16,8 +16,8 @@ resource "github_repository" "repos" {
   topics       = each.value.topics
   homepage_url = try(each.value.homepage_url, null)
 
-  # Enable Dependabot alerts for public repos.
-  vulnerability_alerts = each.value.visibility == "public" ? true : false
+  # Enable Dependabot alerts for all active repos.
+  vulnerability_alerts = true
 
   lifecycle {
     # Never let a typo or accidental `terraform destroy` wipe a repo.
