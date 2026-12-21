@@ -105,6 +105,16 @@ moved {
   to   = module.repositories.github_repository.repos["infra-nixCfg"]
 }
 
+moved {
+  from = module.repositories.github_repository.repos["AudioResSwitcher-Raycast"]
+  to   = module.repositories.github_repository.repos["AudioResSwitcher-Launcher"]
+}
+
+moved {
+  from = module.repositories.github_workflow_repository_permissions.repos["AudioResSwitcher-Raycast"]
+  to   = module.repositories.github_workflow_repository_permissions.repos["AudioResSwitcher-Launcher"]
+}
+
 # ---------------------------------------------------------------------------
 # Modules
 # ---------------------------------------------------------------------------

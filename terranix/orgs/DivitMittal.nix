@@ -231,11 +231,11 @@ in {
       topics = ["compilers" "dsl" "flake-parts" "functional-programming" "nix"];
       delete_branch_on_merge = true;
     };
-    "AudioResSwitcher-Raycast" = {
-      description = "Control audio quality with precision. Switch sample rates, bit depth, and formats for input/output devices. Monitor current bitrate in menubar.";
-      homepage_url = "https://deepwiki.com/DivitMittal/AudioResSwitcher-Raycast";
+    "AudioResSwitcher-Launcher" = {
+      description = "Raycast & Vicinae extensions for macOS to switch CoreAudio sample rates, bit depths, and formats with real-time bitrate monitoring.";
+      homepage_url = "https://deepwiki.com/DivitMittal/AudioResSwitcher-Launcher";
       visibility = "public";
-      topics = ["audio" "macos" "menubar" "raycast" "raycast-extension" "swift"];
+      topics = ["audio" "macos" "menubar" "raycast" "raycast-extension" "swift" "vicinae" "vicinae-extension"];
       delete_branch_on_merge = true;
     };
     "android-kvm" = {
