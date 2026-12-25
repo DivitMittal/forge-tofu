@@ -13,7 +13,7 @@
 ---
 
 Repositories, branch protection and CI environments across five Git forges,
-described as Nix data and reconciled by OpenTofu. Qezta's repositories are
+described as Nix data and reconciled by [OpenTofu](https://opentofu.org/). Qezta's repositories are
 managed separately in [Qezta/infra](https://github.com/Qezta/infra).
 
 ## Architecture
@@ -38,14 +38,14 @@ flowchart LR
 
 - **Nix holds data, HCL holds behaviour.** Repository maps are plain attribute sets compiled to JSON. Resources, lifecycle rules and imports stay in ordinary OpenTofu modules.
 - **One unit per forge.** Each has its own provider, credentials and state, so an outage or a bad token affects one forge.
-- **Generated files are not committed.** Terragrunt writes the backend, provider, version and data files on each run.
+- **Generated files are not committed.** [Terragrunt](https://terragrunt.com/) writes the backend, provider, version and data files on each run.
 
 | Unit | Provider | Scope |
 | --- | --- | --- |
-| GitHub | `integrations/github` | Repositories, workflow permissions, Actions environments |
-| GitLab | `gitlabhq/gitlab` | Repositories, branch protection |
-| Codeberg, gitea.com (one unit each) | `go-gitea/gitea` | Repositories, branch protection |
-| SourceHut | `wombelix/sourcehut` | Repositories |
+| GitHub | [`integrations/github`](https://github.com/integrations/terraform-provider-github) | Repositories, workflow permissions, Actions environments |
+| GitLab | [`gitlabhq/gitlab`](https://gitlab.com/gitlab-org/terraform-provider-gitlab) | Repositories, branch protection |
+| Codeberg, gitea.com (one unit each) | [`go-gitea/gitea`](https://gitea.com/gitea/terraform-provider-gitea) | Repositories, branch protection |
+| SourceHut | [`wombelix/sourcehut`](https://registry.terraform.io/providers/wombelix/sourcehut/latest) | Repositories |
 
 Only the GitHub unit is populated. The others are wired and validated, and
 currently declare no repositories.
