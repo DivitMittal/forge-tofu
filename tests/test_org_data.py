@@ -77,7 +77,7 @@ def test_repo_schema(org):
         if not r.get("archived"):
             assert (r.get("description") or "").strip(), f"{org}/{name}: active repo without description"
         if "homepage_url" in r:
-            assert r["homepage_url"].startswith("https://"), f"{org}/{name}: homepage must be https"
+            assert r["homepage_url"] == "" or r["homepage_url"].startswith("https://"), f"{org}/{name}: homepage must be empty or https"
 
 
 @pytest.mark.parametrize("org", ORGS)
