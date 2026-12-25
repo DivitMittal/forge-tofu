@@ -24,35 +24,35 @@ in {
 
     "forge-tofu" = {
       description = "Nix data compiled by terranix, reconciled by OpenTofu: repositories, branch protection and Actions environments across GitHub, GitLab, Codeberg, gitea.com and SourceHut, one Terragrunt unit per forge";
-      homepage_url = "https://deepwiki.com/DivitMittal/forge-tofu";
+      homepage_url = "";
       visibility = "public";
       topics = ["codeberg" "flake-parts" "gitea" "github" "github-actions" "gitlab" "iac" "infrastructure-as-code" "nix" "opentofu" "sourcehut" "terragrunt" "terranix"];
       delete_branch_on_merge = true;
     };
     "infra-nixCfg" = {
       description = "Multi-evaluator Nix monorepo converging NixOS, nix-darwin, Windows, Android, OpenWrt, k3s and OpenTofu control planes from typed options, with deploy-rs activation, agenix secrets and Nix-generated CI";
-      homepage_url = "https://deepwiki.com/DivitMittal/infra-nixCfg";
+      homepage_url = "";
       visibility = "public";
       topics = ["agenix" "android" "deploy-rs" "flake-parts" "home-manager" "homelab" "infrastructure-as-code" "k3s" "kubernetes" "nix" "nix-darwin" "nix-flake" "nix-on-droid" "nixos" "nixos-wsl" "opentofu" "openwrt" "tailscale" "terranix" "windows"];
       delete_branch_on_merge = true;
     };
     "OS-nixCfg-secrets" = {
       description = "Private flake-parts input for infra-nixCfg: agenix-encrypted age files and Home Manager modules, consumed at evaluation and activation";
-      homepage_url = "https://deepwiki.com/DivitMittal/OS-nixCfg-secrets";
+      homepage_url = "";
       visibility = "private";
       topics = ["age" "agenix" "flake-parts" "home-manager" "nix" "nix-flake" "secrets-management"];
       delete_branch_on_merge = true;
     };
     "ai-nixCfg" = {
       description = "Home Manager modules for coding agents on Linux and macOS: one library of skills, commands, subagents and MCP servers rendered into native config for Claude Code, Codex, OpenCode and others";
-      homepage_url = "https://deepwiki.com/DivitMittal/ai-nixCfg";
+      homepage_url = "";
       visibility = "public";
       topics = ["agent-skills" "ai-agents" "claude-code" "codex" "coding-agents" "copilot-cli" "flake-parts" "home-manager" "llm" "mcp" "model-context-protocol" "nix" "nix-flake" "nvfetcher" "opencode"];
       delete_branch_on_merge = true;
     };
     "quant-nixCfg" = {
       description = "Nix packages and NixOS and Home Manager modules for OpenBB, Qlib, NautilusTrader and OpenAlgo, built with uv2nix, plus a Python trading core with pre-trade risk gate, backtester and live runner";
-      homepage_url = "https://deepwiki.com/DivitMittal/quant-nixCfg";
+      homepage_url = "";
       visibility = "private";
       topics = ["algorithmic-trading" "backtesting" "flake-parts" "home-manager" "nautilus-trader" "nix" "nix-flake" "nixos" "openalgo" "openbb" "python" "qlib" "quantitative-finance" "risk-management" "uv2nix"];
       delete_branch_on_merge = true;
@@ -60,49 +60,49 @@ in {
     };
     "firefox-nixCfg" = {
       description = "One Firefox profile, deployed by Home Manager on Linux and macOS and nix-win on Windows: Betterfox prefs, enterprise policies, hash-pinned XPIs, containers, userChrome, fx-autoconfig and Tridactyl";
-      homepage_url = "https://deepwiki.com/DivitMittal/firefox-nixCfg";
+      homepage_url = "";
       visibility = "public";
       topics = ["autoconfig" "betterfox" "css" "firefox" "flake-parts" "fx-autoconfig" "home-manager" "javascript" "nix" "nix-flake" "sidebery" "tridactyl" "userchrome" "userscripts" "windows"];
       delete_branch_on_merge = true;
     };
     "term-nixCfg" = {
       description = "Home Manager modules for WezTerm, Kitty, Ghostty and Rex with tmux, Zellij, Byobu and GNU Screen, themed from one base16 palette, plus nvfetcher-tracked macOS binary packages";
-      homepage_url = "https://deepwiki.com/DivitMittal/term-nixCfg";
+      homepage_url = "";
       visibility = "public";
       topics = ["base16" "byobu" "flake-parts" "ghostty" "gnu-screen" "home-manager" "kitty" "lua" "nix" "nix-flake" "nvfetcher" "terminal" "terminal-emulator" "tmux" "wezterm" "zellij"];
       delete_branch_on_merge = true;
     };
     "Vim-Cfg" = {
       description = "Neovim configuration in Lua on NvChad and lazy.nvim, with LSP, Treesitter, conform.nvim, CodeCompanion and zk, plus a standalone Vimscript vimrc, consumed by infra-nixCfg through nix4nvchad";
-      homepage_url = "https://deepwiki.com/DivitMittal/Vim-Cfg";
+      homepage_url = "";
       visibility = "public";
       topics = ["dotfiles" "flake-parts" "lazy-nvim" "lsp" "lua" "neovim" "neovim-config" "nix" "nvchad" "treesitter" "vim" "vimrc" "vimscript"];
       delete_branch_on_merge = true;
     };
     "Emacs-Cfg" = {
       description = "Doom Emacs configuration in Emacs Lisp with Evil, Vertico, Company, Treemacs and Org, consumed by infra-nixCfg as the doomDir of nix-doom-emacs-unstraightened";
-      homepage_url = "https://deepwiki.com/DivitMittal/Emacs-Cfg";
+      homepage_url = "";
       visibility = "public";
       topics = ["doom-emacs" "dotfiles" "emacs" "emacs-lisp" "evil-mode" "flake-parts" "nix" "org-mode" "vertico"];
       delete_branch_on_merge = true;
     };
     "hammerspoon-nix" = {
       description = "Home Manager module for Hammerspoon on macOS with declarative package, config path and Spoons, plus a Lua configuration for yabai window control, pseudo-modifier keys and warpd pointer modes";
-      homepage_url = "https://deepwiki.com/DivitMittal/hammerspoon-nix";
+      homepage_url = "";
       visibility = "public";
       topics = ["automation" "flake-parts" "hammerspoon" "home-manager" "lua" "macos" "nix" "nix-flake" "warpd" "window-management" "yabai"];
       delete_branch_on_merge = true;
     };
     "tidalcycles-nix" = {
       description = "Home Manager module for the TidalCycles signal chain: GHCi boot scripts, OSC targets, SuperCollider server and SuperDirt startup generated from one option tree, with latency and polyphony profiles";
-      homepage_url = "https://deepwiki.com/DivitMittal/tidalcycles-nix";
+      homepage_url = "";
       visibility = "public";
       topics = ["algorave" "flake-parts" "haskell" "home-manager" "live-coding" "midi" "music" "nix" "nix-flake" "osc" "supercollider" "superdirt" "tidalcycles"];
       delete_branch_on_merge = true;
     };
     "nix-android-extensions" = {
       description = "Typed nix-android modules and Python reconcilers for Android state beyond adb shell: KernelSU and Magisk policy, LSPosed settings, app preferences, managed restrictions, KOReader and Syncthing";
-      homepage_url = "https://deepwiki.com/DivitMittal/nix-android-extensions";
+      homepage_url = "";
       visibility = "public";
       topics = ["adb" "android" "configuration-management" "flake-parts" "kernelsu" "koreader" "lsposed" "magisk" "nix" "nix-flake" "python" "root" "syncthing"];
       delete_branch_on_merge = true;
@@ -110,7 +110,7 @@ in {
     };
     "morphe-nexfusion" = {
       description = "Kotlin converter and manual GitHub Actions workflow that turn Morphe patch repositories into versioned NexFusion .nxb bundles for Android, published as releases with SHA-256 checksums";
-      homepage_url = "https://deepwiki.com/DivitMittal/morphe-nexfusion";
+      homepage_url = "";
       visibility = "public";
       topics = ["android" "android-modding" "flake-parts" "github-actions" "gradle" "kotlin" "morphe" "nexfusion" "nix"];
       delete_branch_on_merge = true;
@@ -123,7 +123,7 @@ in {
 
     "answerci" = {
       description = "Rust CLI for regression testing LLM answers: JSONL response capture into SQLite, regex mention and citation extraction, rank-weighted scoring, baseline diffs, and CI exit codes on citation-rate drops";
-      homepage_url = "https://deepwiki.com/DivitMittal/answerci";
+      homepage_url = "";
       visibility = "private";
       topics = ["answer-engine-optimization" "ci" "cli" "generative-engine-optimization" "llm" "llm-evaluation" "nix" "regression-testing" "rust" "sqlite"];
       delete_branch_on_merge = true;
@@ -131,7 +131,7 @@ in {
     };
     "citestage" = {
       description = "Deterministic answer-engine simulator in Rust: Markdown parsing, BM25 retrieval, lexical-overlap reranking and extractive synthesis over a local corpus, with stage-level diagnosis of citation failures";
-      homepage_url = "https://deepwiki.com/DivitMittal/citestage";
+      homepage_url = "";
       visibility = "public";
       topics = ["bm25" "cli" "generative-engine-optimization" "information-retrieval" "markdown" "nix" "rag" "reranking" "rust" "search-engine" "simulator"];
       delete_branch_on_merge = true;
@@ -139,63 +139,63 @@ in {
     };
     "DocAssist-LLM" = {
       description = "PyTorch LLaMA-style decoder (RoPE, RMSNorm, SwiGLU) with a training loop, alongside a Streamlit documentation search over PDF chunks with BGE embeddings, LangChain and Qdrant";
-      homepage_url = "https://deepwiki.com/DivitMittal/DocAssist-LLM";
+      homepage_url = "";
       visibility = "public";
       topics = ["deep-learning" "embeddings" "langchain" "llama" "llm" "nix" "python" "pytorch" "qdrant" "semantic-search" "streamlit" "transformer" "vector-search"];
       delete_branch_on_merge = true;
     };
     "CARLA-Autonomous-Driving" = {
       description = "Lane following in the CARLA simulator: a Keras CNN regresses steering angle from Canny edge maps of the RGB camera, with threshold throttle control and a Pygame view of camera, LiDAR and semantic LiDAR";
-      homepage_url = "https://deepwiki.com/DivitMittal/CARLA-Autonomous-Driving";
+      homepage_url = "";
       visibility = "public";
       topics = ["autonomous-driving" "carla" "carla-simulator" "cnn" "computer-vision" "deep-learning" "keras" "lane-following" "lidar" "opencv" "pygame" "python" "self-driving-car" "tensorflow"];
       delete_branch_on_merge = true;
     };
     "Driver-Drowsiness-Detection" = {
       description = "Driver drowsiness scoring from webcam frames: OpenCV Haar cascades crop eye and face regions, and twin-branch Keras Siamese CNNs with an L1 distance layer compare eye-state and yawn pairs";
-      homepage_url = "https://deepwiki.com/DivitMittal/Driver-Drowsiness-Detection";
+      homepage_url = "";
       visibility = "public";
       topics = ["computer-vision" "deep-learning" "drowsiness-detection" "haar-cascade" "jupyter-notebook" "keras" "opencv" "python" "siamese-network" "siamese-neural-network" "tensorflow"];
       delete_branch_on_merge = true;
     };
     "HybridTransformer-MFIF" = {
       description = "Multi-focus image fusion in PyTorch: DeiT-initialized patch embeddings, CrossViT-style cross-attention and focal modulation blocks, trained on Lytro with SSIM, VGG19 perceptual and gradient losses";
-      homepage_url = "https://deepwiki.com/DivitMittal/HybridTransformer-MFIF";
+      homepage_url = "";
       visibility = "public";
       topics = ["computer-vision" "cross-attention" "crossvit" "deep-learning" "focal-transformer" "image-fusion" "multi-focus-image-fusion" "python" "pytorch" "transformer" "vision-transformer"];
       delete_branch_on_merge = true;
     };
     "CUDA-Transformer" = {
       description = "Paper on CUDA optimization of a Bayesian-Transformer for diabetic retinopathy detection: EfficientNetB0, Swin Transformer and Monte Carlo Dropout with cuDNN, kernel fusion, mixed precision and CUDA Graphs";
-      homepage_url = "https://deepwiki.com/DivitMittal/CUDA-Transformer";
+      homepage_url = "";
       visibility = "private";
       topics = ["bayesian-deep-learning" "cuda" "deep-learning" "diabetic-retinopathy-detection" "efficientnet" "gpu" "medical-imaging" "monte-carlo-dropout" "paper" "swin-transformer"];
       delete_branch_on_merge = true;
     };
     "ZestaAds" = {
       description = "Concept for a generative AI ad network: architecture notes covering LLM-personalized ad formats, bidding and a publisher API, with static HTML mockups of ads embedded in news article pages";
-      homepage_url = "https://deepwiki.com/DivitMittal/ZestaAds";
+      homepage_url = "";
       visibility = "public";
       topics = ["adtech" "advertising" "concept" "generative-ai" "html" "mockup" "prototype"];
       delete_branch_on_merge = true;
     };
     "Zesta-Car-App" = {
       description = "License plate recognition app: an Expo React Native client sends base64 camera frames over WebSocket to a Node.js server that runs Ultralytics YOLO plate detection and EasyOCR text extraction in Python";
-      homepage_url = "https://deepwiki.com/DivitMittal/Zesta-Car-App";
+      homepage_url = "";
       visibility = "public";
       topics = ["computer-vision" "easyocr" "expo" "license-plate-recognition" "nodejs" "object-detection" "ocr" "opencv" "python" "react-native" "ultralytics" "websocket" "yolo"];
       delete_branch_on_merge = true;
     };
     "Blinkit-Churn-Analysis" = {
       description = "Customer churn classification on a 16k-row Blinkit dataset: ydata-profiling and Sweetviz EDA, H2O AutoML over XGBoost and deep learning candidates with variable importance, and a Power BI dashboard";
-      homepage_url = "https://deepwiki.com/DivitMittal/Blinkit-Churn-Analysis";
+      homepage_url = "";
       visibility = "public";
       topics = ["automl" "churn-analysis" "churn-prediction" "customer-churn" "data-analysis" "eda" "h2o" "h2o-automl" "jupyter-notebook" "powerbi" "python" "sweetviz" "xgboost"];
       delete_branch_on_merge = true;
     };
     "Datathon-BigData" = {
       description = "AWS ETL for keyboard event logs: a Lambda function decompresses gzip objects in S3, then a PySpark job on Glue 4.0 filters by event time, flattens nested JSON and writes Parquet";
-      homepage_url = "https://deepwiki.com/DivitMittal/Datathon-BigData";
+      homepage_url = "";
       visibility = "public";
       topics = ["apache-spark" "aws" "aws-glue" "aws-lambda" "aws-s3" "big-data" "data-engineering" "etl" "etl-pipeline" "parquet" "pyspark" "python"];
       delete_branch_on_merge = true;
@@ -205,56 +205,56 @@ in {
 
     "TLTR" = {
       description = "38-key, four-layer Colemak Mod-DH layout implemented in Kanata for macOS, Windows and Linux, QMK firmware on an RP2040 split keyboard, foot-pedal HID devices and Android touch layouts";
-      homepage_url = "https://deepwiki.com/DivitMittal/TLTR";
+      homepage_url = "";
       visibility = "public";
       topics = ["arduino" "colemak" "colemak-dh" "ergonomic-keyboard" "foot-pedal" "home-manager" "kanata" "keyboard" "keyboard-layout" "keymap" "keymap-drawer" "nix" "qmk" "qmk-firmware" "rp2040" "split-keyboard" "unexpected-keyboard"];
       delete_branch_on_merge = true;
     };
     "PKMS" = {
       description = "Zettelkasten tooling over one private Markdown and Org vault: zk, Obsidian, org-roam, Aven tasks, tock and Timewarrior intervals, delivered as terminal and graphical Home Manager modules";
-      homepage_url = "https://deepwiki.com/DivitMittal/PKMS";
+      homepage_url = "";
       visibility = "public";
       topics = ["flake-parts" "home-manager" "knowledge-management" "markdown" "nix" "obsidian" "org-mode" "org-roam" "pkm" "python" "second-brain" "timewarrior" "zettelkasten" "zk"];
       delete_branch_on_merge = true;
     };
     "MeriNetWorth" = {
       description = "Net worth aggregator for Indian accounts: parsers for bank, CDSL/NSDL demat, mutual fund and pension statements feed a Streamlit and Plotly dashboard with Upstox pricing and income tax estimates";
-      homepage_url = "https://deepwiki.com/DivitMittal/MeriNetWorth";
+      homepage_url = "";
       visibility = "public";
       topics = ["dashboard" "data-visualization" "finance" "income-tax" "india" "net-worth" "nix" "pandas" "personal-finance" "plotly" "python" "streamlit" "upstox" "uv"];
       delete_branch_on_merge = true;
     };
     "hs-faust" = {
       description = "Haskell FFI bindings to the libfaust C Signal API: DSP signal graphs built from Haskell combinators and compiled to LLVM DSP factories or C++ source";
-      homepage_url = "https://deepwiki.com/DivitMittal/hs-faust";
+      homepage_url = "";
       visibility = "public";
       topics = ["audio" "bindings" "compiler" "digital-signal-processing" "dsl" "dsp" "faust" "ffi" "functional-programming" "haskell" "llvm" "nix"];
       delete_branch_on_merge = true;
     };
     "AudioResSwitcher-Launcher" = {
       description = "Raycast and Vicinae extensions for macOS that enumerate and set CoreAudio physical stream formats (sample rate, bit depth, channels) through Swift helpers, with a Raycast menu bar format readout";
-      homepage_url = "https://deepwiki.com/DivitMittal/AudioResSwitcher-Launcher";
+      homepage_url = "";
       visibility = "public";
       topics = ["audio" "bit-depth" "coreaudio" "macos" "menubar" "nix" "raycast" "raycast-extension" "sample-rate" "swift" "typescript" "vicinae" "vicinae-extension"];
       delete_branch_on_merge = true;
     };
     "android-kvm" = {
       description = "Edge-triggered software KVM in Rust: captures host keyboard and mouse with lan-mouse crates and injects UHID reports into Android over ADB through the scrcpy control socket, with no app on the device";
-      homepage_url = "https://deepwiki.com/DivitMittal/android-kvm";
+      homepage_url = "";
       visibility = "public";
       topics = ["adb" "android" "flake-parts" "hid" "home-manager" "input-sharing" "keyboard" "kvm" "lan-mouse" "linux" "macos" "mouse" "nix" "rust" "scrcpy" "software-kvm" "uhid" "wayland"];
       delete_branch_on_merge = false;
     };
     "pedal-thoughtd" = {
       description = "Rust push-to-talk daemon: Arduino Uno foot pedal events over serial gate ffmpeg capture, whisper.cpp transcription and optional Ollama cleanup into Markdown notes, packaged as a Nix Home Manager module";
-      homepage_url = "https://deepwiki.com/DivitMittal/pedal-thoughtd";
+      homepage_url = "";
       visibility = "private";
       topics = ["arduino" "daemon" "ffmpeg" "foot-pedal" "home-manager" "local-first" "markdown" "nix" "ollama" "rust" "serial-communication" "speech-to-text" "whisper" "whisper-cpp"];
       delete_branch_on_merge = false;
     };
     "wled-assitant" = {
       description = "ESP32-S3 WLED desk ambient light: stock WLED v16.0.1 + usermod for TXS0108E OE, HTU21D and MQTT/HA, with HyperHDR Adalight over native USB";
-      homepage_url = "https://deepwiki.com/DivitMittal/wled-assitant";
+      homepage_url = "";
       visibility = "public";
       topics = ["adalight" "ambient-lighting" "esp32" "esp32-s3" "home-assistant" "hyperhdr" "mqtt" "nix" "platformio" "wled" "ws2812b"];
       delete_branch_on_merge = true;
@@ -264,7 +264,7 @@ in {
 
     "sync-windows" = {
       description = "Windows dotfiles tracked in place by a separate Git directory with the user profile as work tree: PowerShell, WezTerm, whkd, Kanata, Firefox and Tridactyl configs, plus Scoop and WinGet package lists";
-      homepage_url = "https://deepwiki.com/DivitMittal/sync-windows";
+      homepage_url = "";
       visibility = "public";
       topics = ["dotfiles" "dotfiles-windows" "firefox" "git" "kanata" "powershell" "scoop" "starship" "tridactyl" "wezterm" "whkd" "windows" "winget"];
       delete_branch_on_merge = false;
@@ -274,28 +274,28 @@ in {
 
     "CV-nixCfg" = {
       description = "Nix flake that renders a JSON Resume document written in Nix to a moderncv LaTeX PDF, XSD-checked Europass XML and Markdown, with CV content supplied by a separate flake input";
-      homepage_url = "https://deepwiki.com/DivitMittal/CV-nixCfg";
+      homepage_url = "";
       visibility = "public";
       topics = ["cv" "europass" "flake-parts" "json-resume" "latex" "markdown" "moderncv" "nix" "nix-flake" "playwright" "python" "resume" "texlive"];
       delete_branch_on_merge = true;
     };
     "cv-data" = {
       description = "JSON Resume source as a Nix attribute set, consumed by CV-nixCfg as a non-flake input to generate LaTeX, Europass XML and Markdown";
-      homepage_url = "https://deepwiki.com/DivitMittal/cv-data";
+      homepage_url = "";
       visibility = "private";
       topics = ["cv" "json-resume" "nix" "resume"];
       delete_branch_on_merge = false;
     };
     "DivitMittal" = {
       description = "GitHub profile README with SVG metrics, language and pinned-repository cards rendered hourly by GitHub Actions workflows that are generated from Nix";
-      homepage_url = "https://deepwiki.com/DivitMittal/DivitMittal";
+      homepage_url = "";
       visibility = "public";
       topics = ["flake-parts" "github-actions" "github-metrics" "github-profile" "github-profile-readme" "nix" "profile-readme" "svg"];
       delete_branch_on_merge = false;
     };
     "awesome" = {
       description = "Repository index across GitHub, GitLab, Codeberg, Gitea and SourceHut, generated by Python, with GitHub star lists reconciled from a TOML taxonomy through plan and apply";
-      homepage_url = "https://deepwiki.com/DivitMittal/awesome";
+      homepage_url = "";
       visibility = "public";
       topics = ["awesome" "awesome-list" "codeberg" "flake-parts" "foss" "github" "github-actions" "github-stars" "gitlab" "nix" "open-source" "python" "sourcehut"];
       delete_branch_on_merge = false;
@@ -305,63 +305,63 @@ in {
 
     "kanata-service" = mkArchived {
       description = "A macOS launchctl wrapper to run Kanata (keyboard remapper) on startup/load as a daemon.";
-      homepage_url = "https://deepwiki.com/DivitMittal/kanata-service";
+      homepage_url = "";
       visibility = "public";
       topics = ["bash" "kanata" "launchctl" "plist"];
       delete_branch_on_merge = false;
     };
     "sync-android" = mkArchived {
       description = "~/.* (Android)";
-      homepage_url = "https://deepwiki.com/DivitMittal/sync-android";
+      homepage_url = "";
       visibility = "public";
       topics = ["android" "dotfiles" "dotfiles-android" "flake-parts" "nix"];
       delete_branch_on_merge = false;
     };
     "sync-macOS" = mkArchived {
       description = "Contains all dotfiles, config files, package-manager bundles, shell scripts, preferences files, etc., to setup macOS.";
-      homepage_url = "https://deepwiki.com/DivitMittal/sync-macOS";
+      homepage_url = "";
       visibility = "public";
       topics = ["config" "doom" "dotfiles" "dotfiles-macos" "emacs" "mackup" "nvim" "raycast" "skhd" "vim" "yabai"];
       delete_branch_on_merge = false;
     };
     "git-fun" = mkArchived {
       description = "My first app on GitHub!";
-      homepage_url = "https://deepwiki.com/DivitMittal/git-fun";
+      homepage_url = "";
       visibility = "public";
       topics = ["swift"];
       delete_branch_on_merge = false;
     };
     "employee-management" = mkArchived {
       description = "Flutter employee management cross-platform app";
-      homepage_url = "https://deepwiki.com/DivitMittal/employee-management";
+      homepage_url = "";
       visibility = "public";
       topics = ["android" "cross-platform" "dart" "employee-management" "flutter" "ios"];
       delete_branch_on_merge = false;
     };
     "Hulk" = mkArchived {
       description = "Green or Red, Which one is your one?????";
-      homepage_url = "https://deepwiki.com/DivitMittal/Hulk";
+      homepage_url = "";
       visibility = "public";
       topics = ["ios" "swift" "xcode"];
       delete_branch_on_merge = false;
     };
     "playbooks-4-windows" = mkArchived {
       description = "Ansible playbooks for Windows configuration management";
-      homepage_url = "https://deepwiki.com/DivitMittal/playbooks-4-windows";
+      homepage_url = "";
       visibility = "public";
       topics = ["ansible" "ansible-playbook" "windows" "windows-10" "windows-11" "nix" "flake-parts" "flakes"];
       delete_branch_on_merge = true;
     };
     "professionalstay-site" = mkArchived {
       description = "Professional Stay Homepage";
-      homepage_url = "https://deepwiki.com/DivitMittal/professionalstay-site";
+      homepage_url = "";
       visibility = "public";
       topics = ["nextjs" "nix" "reactjs" "shadcn-ui" "tailwindcss"];
       delete_branch_on_merge = true;
     };
     "Lagrangian-Reconstruction" = mkArchived {
       description = "Go implementation of Shamir's Secret Sharing via Lagrange interpolation for polynomial reconstruction.";
-      homepage_url = "https://deepwiki.com/DivitMittal/Lagrangian-Reconstruction";
+      homepage_url = "";
       visibility = "public";
       topics = ["direnv" "flakes" "golang" "lagrange-polynomial-interpolation" "nix" "shamir-secret-sharing"];
       delete_branch_on_merge = true;
