@@ -8,7 +8,7 @@ applyTo: "**"
 **Generated:** 2026-04-02 IST | **Branch:** main
 
 ## OVERVIEW
-Terraform + Terragrunt project that declaratively manages the DivitMittal GitHub organisation (Qezta moved to github.com/Qezta/infra in 2026-11) with the GitHub provider, plus a Nix flake for tooling and CI generation. Terragrunt DRYs up the backend configuration and provider generation across orgs.
+Terraform + Terragrunt project that declaratively manages the DivitMittal GitHub organisation with the GitHub provider, plus a Nix flake for tooling and CI generation. Terragrunt DRYs up the backend configuration and provider generation across orgs.
 
 ## STRUCTURE
 ```

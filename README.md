@@ -12,170 +12,88 @@
 
 ---
 
-Declarative management of `DivitMittal`'s repositories across **GitHub, GitLab, Codeberg, gitea.com and SourceHut** with OpenTofu and Terragrunt. Repo maps are written in Nix and compiled to OpenTofu JSON by [Terranix](https://terranix.org/). Secrets come from age files at plan time. The GitHub unit also manages Actions environments and keeps its state encrypted.
+Repositories, branch protection and CI environments across five Git forges,
+described as Nix data and reconciled by [OpenTofu](https://opentofu.org/).
 
-> Qezta's repositories moved to [Qezta/infra](https://github.com/Qezta/infra).
-
-## How it fits together
+## Architecture
 
 ```mermaid
 flowchart LR
-    subgraph src["Source of truth"]
+    subgraph data["Data"]
         nix["terranix/orgs/*.nix"]
     end
-    subgraph tg["Terragrunt unit · orgs/*"]
-        root["root.hcl<br/>backend + versions"]
-        unit["terragrunt.hcl<br/>provider · locals · inputs"]
+    subgraph unit["Terragrunt unit, one per forge"]
         json["locals.tf.json"]
-        main["main.tf<br/>import blocks + modules"]
+        main["import blocks + modules"]
+        state[("own state")]
     end
-    secrets[("infra-nixCfg-secrets<br/>*.age")]
-    nix -- "nix build .#*-locals" --> json
-    root --> unit
-    unit --> json --> main
-    secrets -- "scripts/read-actions-secret" --> unit
-    main -- tofu --> forges{{"GitHub · GitLab · Codeberg<br/>gitea.com · SourceHut"}}
+    age[("age files<br/>private repository")]
+    forge{{"forge API"}}
+    nix -- terranix --> json --> main
+    age -- "decrypted at plan time" --> main
+    main <--> state
+    main --> forge
 ```
 
-| Unit                    | Provider              | Modules                                                                 | Token override env          |
-| ----------------------- | --------------------- | ----------------------------------------------------------------------- | --------------------------- |
-| `DivitMittal`           | `integrations/github` | `repositories`, `actions-environments`                                  | `GITHUB_TOKEN_DIVITMITTAL`  |
-| `DivitMittal-GitLab`    | `gitlabhq/gitlab`     | `repositories-gitlab`, `branch-protection-gitlab`                       | `GITLAB_TOKEN_DIVITMITTAL`  |
-| `DivitMittal-Codeberg`  | `go-gitea/gitea`      | `repositories-gitea`, `branch-protection-gitea`                         | `CODEBERG_TOKEN_DIVITMITTAL`|
-| `DivitMittal-Gitea`     | `go-gitea/gitea`      | `repositories-gitea`, `branch-protection-gitea` (`base_url` gitea.com)  | `GITEA_TOKEN_DIVITMITTAL`   |
-| `DivitMittal-Sourcehut` | `wombelix/sourcehut`  | `repositories-sourcehut` (SourceHut has no branch protection)           | `SOURCEHUT_TOKEN_DIVITMITTAL`|
+- **Nix holds data, HCL holds behaviour.** Repository maps are plain attribute sets compiled to JSON. Resources, lifecycle rules and imports stay in ordinary OpenTofu modules.
+- **One unit per forge.** Each has its own provider, credentials and state, so an outage or a bad token affects one forge.
+- **Generated files are not committed.** [Terragrunt](https://terragrunt.com/) writes the backend, provider, version and data files on each run.
 
-The GitHub token falls back to `GITHUB_TOKEN`, then to `gh auth token`. Every other token is decrypted from `secrets/forge/tofu/*.age` unless its override variable is set. The non-GitHub units hold empty scaffolds for now, ready to fill in.
+| Unit | Provider | Scope |
+| --- | --- | --- |
+| GitHub | [`integrations/github`](https://github.com/integrations/terraform-provider-github) | Repositories, workflow permissions, Actions environments |
+| GitLab | [`gitlabhq/gitlab`](https://gitlab.com/gitlab-org/terraform-provider-gitlab) | Repositories, branch protection |
+| Codeberg, gitea.com (one unit each) | [`go-gitea/gitea`](https://gitea.com/gitea/terraform-provider-gitea) | Repositories, branch protection |
+| SourceHut | [`wombelix/sourcehut`](https://registry.terraform.io/providers/wombelix/sourcehut/latest) | Repositories |
 
-### Guarantees
+Only the GitHub unit is populated. The others are wired and validated, and
+currently declare no repositories.
 
-- **Adopt, never recreate.** `for_each` import blocks pull existing repos into state. Only entries marked `existing = false` get created.
-- **`prevent_destroy = true`** on every repository resource, on every forge.
-- **`check` blocks** require every active repo to have a description. On GitHub they also validate workflow permissions and Actions secret sources.
-- **Forks stay unmanaged.** Leave them out of the repo maps.
+## Adoption and lifecycle
 
-## Getting started
+Most of these repositories existed before this project, so adoption is the
+default path.
 
-Requirements:
+- **Imports are derived from the data.** An entry is imported unless it is marked as new, using `for_each` import blocks over the same map that defines the resources.
+- **Renames keep identity.** The import reads the repository under its old name and the apply renames it in place.
+- **Every repository resource sets `prevent_destroy`.** Removing an entry fails the plan instead of deleting a repository.
+- **Archived GitHub repositories are a separate resource that ignores all changes.** GitHub accepts edits to them and silently drops them, which would otherwise show as permanent drift.
+- **Forks are not managed.**
 
-- [Nix](https://nixos.org/) with flakes enabled.
-- A checkout of `infra-nixCfg-secrets` at `../../Cfgs/infra-nixCfg-secrets` and its post-quantum agenix key at `~/.ssh/agenix/id_mlkem`. Use `FORGE_TOFU_SECRETS_REPO` / `FORGE_TOFU_AGE_IDENTITY` to point elsewhere.
+## Secrets
 
-```bash
-nix develop               # or: direnv allow
-                          # tofu, terragrunt, agenix, gh, glab, tea, hut, nixd, alejandra
+GitHub never returns the value of an Actions secret, so the live value cannot be
+compared with the declared one. The design follows from that:
 
-cd orgs/DivitMittal       # or orgs/DivitMittal-<Forge>
-terragrunt plan
-terragrunt apply
+- A secret is declared against a **source key**, and the unit maps that key to an age file. The Nix data contains no values or paths.
+- A secret with no source yet is declared as **pending**. It is reported as an output and never created or deleted.
+- A missing age file stops the run. Placeholders exist for offline rendering, and a precondition prevents them from reaching GitHub.
+- Secrets and variables that are not declared are left alone.
 
-terragrunt run --all plan # every unit, from the repo root
-nix fmt                   # format Nix + HCL
-nix flake check           # pre-commit hooks + state-encryption test
-```
+## State
 
-Always run `terragrunt`, never `tofu` directly. Terragrunt generates `backend.tf`, `versions.tf`, `provider.tf` and `locals.tf.json`, all git-ignored.
+Managing secrets puts their plaintext in state and in saved plans. The GitHub
+unit therefore encrypts both with AES-GCM under a PBKDF2-derived key, and
+enforces it, so OpenTofu refuses to read plaintext state. Migration from
+plaintext is an explicit mode that permits the read and still encrypts every
+write. The other units keep plain local state.
 
-## Adding a repository
+## Verification
 
-Add an entry to `locals.repos` in `terranix/orgs/<Org>[-<Forge>].nix`, then run `terragrunt plan`:
+- **Data tests** run on the compiled JSON: unknown keys, names that differ only by case, each forge's visibility values, and GitHub rename targets.
+- **Cross-file tests** require the secret map in Nix and the source map in HCL to agree in both directions. A plan needs credentials to run, and would not report a source that is decrypted but unused.
+- **The encryption test** runs OpenTofu on a fixture that uses the real encryption block. It migrates plaintext state, checks that the saved plan is encrypted, and confirms that plaintext is then rejected.
+- **Provider validation** runs for every unit against its committed lock file. A small harness stands in for Terragrunt, whose inputs decrypt secrets when parsed.
 
-```nix
-"my-new-repo" = {
-  description = "What this repo is for";
-  visibility = "public";          # SourceHut: public | unlisted | private
-  topics = ["nix" "example"];     # GitHub, GitLab
-  delete_branch_on_merge = true;  # GitHub, GitLab
-  existing = false;               # omit for repos that already exist (they get imported)
-};
-```
+## Limits
 
-Each forge supports a different set of fields:
+- State is local to one workstation, which suits a single operator.
+- Losing the state passphrase makes the GitHub state unrecoverable. The repositories would have to be imported again.
+- OpenTofu `check` blocks only warn. The rules that must hold are enforced by the data tests and preconditions.
+- SourceHut has no branch protection to manage.
 
-| Field                                           | GitHub | GitLab | Codeberg / gitea.com | SourceHut |
-| ----------------------------------------------- | :----: | :----: | :------------------: | :-------: |
-| `description`, `visibility`, `existing`         |   ✓    |   ✓    |          ✓           |     ✓     |
-| `topics`, `delete_branch_on_merge`              |   ✓    |   ✓    |                      |           |
-| `homepage_url`                                  |   ✓    |        |          ✓           |           |
-| `archived`, `has_issues`                        |   ✓    |   ✓    |          ✓           |           |
-| `workflow_permissions`, `actions_can_create_prs`|   ✓    |        |                      |           |
-| `renamed_from`                                  |   ✓    |        |                      |           |
-| `locals.protected_branches` (`{ branch = … }`)  |        |   ✓    |          ✓           |           |
+## References
 
-To rename a GitHub repo that already exists, key the entry by the new name and set `renamed_from = "old-name"`: the import reads the repo under its old name and the apply renames it in place. Drop `renamed_from` once that apply has run.
-
-GitLab `visibility` also accepts `"internal"`. A ready-made `modules/branch-protection` exists for GitHub but the `DivitMittal` unit doesn't use it yet.
-
-To see the compiled JSON: `nix build .#divitmittal-locals --print-out-paths | xargs cat | jq`. Other units have matching packages, e.g. `.#divitmittal-gitlab-locals`.
-
-## GitHub Actions environments
-
-`locals.actions_environments` in `terranix/orgs/DivitMittal.nix` maps `repo → environment → config`. Each secret names a **source key**. `orgs/DivitMittal/terragrunt.hcl` maps that key to an age file in `infra-nixCfg-secrets`:
-
-```nix
-"infra-nixCfg".dev = {
-  existing = true;                                    # import, don't create (default)
-  secrets.TS_OAUTH_SECRET = "infra_nixcfg_ts_oauth_secret";
-  pending_secrets.CACHIX_AUTH_TOKEN = "infra_nixcfg_cachix_auth_token";
-  variables = {};                                     # plaintext, public values only
-  pending_variables = ["DARWIN_CACHE_PUBLIC_KEY"];
-  existing_variables = ["CACHE_ARTIFACT_RECIPIENT"];  # imported once declared in `variables`
-};
-```
-
-```hcl
-# orgs/DivitMittal/terragrunt.hcl → locals.actions_secret_sources
-infra_nixcfg_ts_oauth_secret = "ci/infra-nixCfg/ts_oauth_secret.age"
-```
-
-A secret moves through these states:
-
-```mermaid
-stateDiagram-v2
-    direction LR
-    [*] --> Pending: declared in pending_secrets
-    Pending --> Managed: age file added, moved to secrets
-    Managed --> Managed: apply PUTs decrypted value
-    note right of Managed
-        Missing age file → plan fails closed.
-        FORGE_TOFU_PLACEHOLDER_SECRETS=1 renders
-        offline, but placeholders never reach GitHub.
-    end note
-```
-
-- **Values are write-only.** GitHub never returns a secret's value, so the first apply overwrites the live one. Encrypt the current value, or a freshly rotated one, before you apply.
-- **Pending entries** are listed by `tofu output actions_environments_pending`. They are never created or deleted.
-- **Existing variables.** Creating a variable is a POST, and it fails (409) when the name already exists. List such names in `existing_variables` so they get imported instead.
-- **Undeclared secrets and variables** are left alone.
-
-### Tailscale CI credentials
-
-`DivitMittal/infra-nixCfg` owns the tailnet policy and creates the CI OAuth client. This repo only delivers that client's credentials to the `infra-nixCfg` `dev` environment. It never reads tailnet state or admin credentials.
-
-```mermaid
-sequenceDiagram
-    participant TS as infra-nixCfg<br/>(Tailscale provider)
-    participant S as infra-nixCfg-secrets
-    participant F as forge-tofu<br/>(DivitMittal unit)
-    participant GH as GitHub env<br/>infra-nixCfg/dev
-    TS->>S: tailscale-personal export-secrets<br/>ci/infra-nixCfg/ts_oauth_{client_id,secret}.age
-    F->>S: read-actions-secret (plan/apply)
-    F->>GH: TS_OAUTH_CLIENT_ID, TS_OAUTH_SECRET
-```
-
-After you rotate the client, re-run `export-secrets`, commit the age files, then plan and apply this unit.
-
-## Encrypted state (GitHub unit)
-
-`orgs/DivitMittal` encrypts its state and saved plans with PBKDF2 + AES-GCM, enforced. The passphrase is decrypted at runtime from `forge/tofu/github-state-passphrase.age`. Keep that file safe: without it the state can't be recovered. `nix flake check` runs `tests/check-state-encryption.py` to confirm encryption is still enforced.
-
-To migrate old plaintext state once, back it up as an age file first, then run with `FORGE_TOFU_ALLOW_PLAINTEXT_STATE_MIGRATION=true`. That allows reading plaintext state while every write stays encrypted. Remove the flag afterwards. The other forge units keep plain local state.
-
-## CI
-
-The workflows are generated from `flake/actions/` by actions-nix. Its `render-actions` pre-commit hook re-renders `.github/workflows/*.yml` on every commit, so don't edit those files by hand.
-
-| Workflow            | Trigger                                                                                                 | Does                                             |
-| ------------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| `flake-check`       | push/PR to `main` touching `flake.nix`, `flake.lock`, `flake/**`, `modules/**`, `orgs/**`; manual       | `nix flake check --all-systems --no-build`       |
-| `flake-lock-update` | first Sunday of each month; manual                                                                      | PR from `DeterminateSystems/update-flake-lock`   |
+- [Repository data](terranix/orgs)
+- [Modules](modules)
+- [License: HONCL-1.0](LICENSE)
