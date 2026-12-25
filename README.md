@@ -13,8 +13,7 @@
 ---
 
 Repositories, branch protection and CI environments across five Git forges,
-described as Nix data and reconciled by [OpenTofu](https://opentofu.org/). Qezta's repositories are
-managed separately in [Qezta/infra](https://github.com/Qezta/infra).
+described as Nix data and reconciled by [OpenTofu](https://opentofu.org/).
 
 ## Architecture
 
