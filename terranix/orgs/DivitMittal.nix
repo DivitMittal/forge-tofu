@@ -86,11 +86,11 @@ in {
       topics = ["doom-emacs" "dotfiles" "emacs" "emacs-lisp" "evil-mode" "flake-parts" "nix" "org-mode" "vertico"];
       delete_branch_on_merge = true;
     };
-    "hammerspoon-nix" = {
-      description = "Home Manager module for Hammerspoon on macOS with declarative package, config path and Spoons, plus a Lua configuration for yabai window control, pseudo-modifier keys and warpd pointer modes";
+    "TLTR-userspace" = {
+      description = "Cross-platform userspace companion for TLTR: window management, pseudo-modifiers (F16/F17/Hyper) and pointer modes for macOS (Hammerspoon + yabai), Linux (Sway) and Windows (AutoHotkey v2 + Komorebi), packaged with Home Manager and nix-win modules";
       homepage_url = "";
       visibility = "public";
-      topics = ["automation" "flake-parts" "hammerspoon" "home-manager" "lua" "macos" "nix" "nix-flake" "warpd" "window-management" "yabai"];
+      topics = ["autohotkey" "automation" "flake-parts" "hammerspoon" "home-manager" "komorebi" "linux" "lua" "macos" "nix" "nix-flake" "nix-win" "sway" "tltr" "warpd" "window-management" "windows" "yabai"];
       delete_branch_on_merge = true;
     };
     "tidalcycles-nix" = {
