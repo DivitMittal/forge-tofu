@@ -115,6 +115,16 @@ moved {
   to   = module.repositories.github_workflow_repository_permissions.repos["AudioResSwitcher-Launcher"]
 }
 
+moved {
+  from = module.repositories.github_repository.repos["hammerspoon-nix"]
+  to   = module.repositories.github_repository.repos["TLTR-userspace"]
+}
+
+moved {
+  from = module.repositories.github_workflow_repository_permissions.repos["hammerspoon-nix"]
+  to   = module.repositories.github_workflow_repository_permissions.repos["TLTR-userspace"]
+}
+
 # ---------------------------------------------------------------------------
 # Modules
 # ---------------------------------------------------------------------------
