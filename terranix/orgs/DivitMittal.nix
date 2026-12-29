@@ -73,6 +73,14 @@ in {
         from = "github_workflow_repository_permissions.repos[\"hammerspoon-nix\"]";
         to = "github_workflow_repository_permissions.repos[\"TLTR-userspace\"]";
       }
+      {
+        from = "github_repository.repos[\"OS-nixCfg-secrets\"]";
+        to = "github_repository.repos[\"secrets\"]";
+      }
+      {
+        from = "github_workflow_repository_permissions.repos[\"OS-nixCfg-secrets\"]";
+        to = "github_workflow_repository_permissions.repos[\"secrets\"]";
+      }
     ];
 
   locals.actions_secret_sources = {
@@ -113,8 +121,8 @@ in {
       topics = ["agenix" "android" "deploy-rs" "flake-parts" "home-manager" "homelab" "infrastructure-as-code" "k3s" "kubernetes" "nix" "nix-darwin" "nix-flake" "nix-on-droid" "nixos" "nixos-wsl" "opentofu" "openwrt" "tailscale" "terranix" "windows"];
       delete_branch_on_merge = true;
     };
-    "OS-nixCfg-secrets" = {
-      description = "Private flake-parts input for infra-nixCfg: agenix-encrypted age files and Home Manager modules, consumed at evaluation and activation";
+    "secrets" = {
+      description = "Private agenix-encrypted age files and Home Manager modules, consumed as a flake-parts input by infra-nixCfg and across personal infrastructure";
       homepage_url = "";
       visibility = "private";
       topics = ["age" "agenix" "flake-parts" "home-manager" "nix" "nix-flake" "secrets-management"];
@@ -484,8 +492,6 @@ in {
           TS_OAUTH_SECRET = "infra_nixcfg_ts_oauth_secret";
         };
         pending_secrets = {
-          CACHIX_AUTH_TOKEN = "infra_nixcfg_cachix_auth_token";
-          PAT = "infra_nixcfg_pat";
           SSH_PRIVATE_KEY = "infra_nixcfg_ssh_private_key";
           ATTIC_DARWIN_TOKEN = "infra_nixcfg_attic_darwin_token";
         };
