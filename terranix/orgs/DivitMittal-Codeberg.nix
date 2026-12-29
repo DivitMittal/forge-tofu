@@ -1,17 +1,32 @@
-## Terranix data module for the DivitMittal Codeberg account.
-## Compiled to `locals.tf.json` and consumed by `orgs/DivitMittal-Codeberg/main.tf`
-## as `local.repos` and `local.protected_branches`.
+## Terranix unit for the DivitMittal Codeberg account.
+## Compiles to `orgs/DivitMittal-Codeberg/config.tf.json`.
 ##
-## Schema (per repo): description, visibility, delete_branch_on_merge is N/A.
+## Schema (per repo): description, visibility (delete_branch_on_merge is N/A).
 ## Optional: archived, has_issues, homepage_url, existing. Same shape as the
-## GitHub terranix files (terranix/orgs/DivitMittal.nix), minus `topics` —
-## the go-gitea/gitea provider has no topics attribute on gitea_repository,
-## so any `topics` entries here would be ignored by modules/repositories-gitea.
+## GitHub unit (terranix/orgs/DivitMittal.nix), minus `topics` — the
+## go-gitea/gitea provider has no topics attribute on gitea_repository, so any
+## `topics` entries here are ignored.
 ##
 ## Empty scaffold — populate `locals.repos` once real Codeberg repos exist
-## under this account, then run `terragrunt plan` from orgs/DivitMittal-Codeberg.
-_: {
-  locals.repos = {};
+## under this account, then run:
+##   ./scripts/with-forge-token DivitMittal-Codeberg tofu -chdir=orgs/DivitMittal-Codeberg plan
+{
+  imports = [
+    ../lib
+    ../modules/gitea
+  ];
 
-  locals.protected_branches = {};
+  forge = {
+    unit.name = "DivitMittal-Codeberg";
+    providers.gitea = {
+      enable = true;
+      baseUrl = "https://codeberg.org";
+    };
+    gitea.owner = "DivitMittal";
+  };
+
+  locals = {
+    repos = {};
+    protected_branches = {};
+  };
 }

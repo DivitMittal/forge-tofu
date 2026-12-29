@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Run a command with the native provider token env var populated for a unit.
+# usage: with-forge-token <Unit> <command...>
+# Example: ./scripts/with-forge-token DivitMittal-GitLab tofu -chdir=orgs/DivitMittal-GitLab plan
+if [ "$#" -lt 2 ]; then
+  printf 'usage: %s <Unit> <command...>\n' "$0" >&2
+  exit 64
+fi
+
+unit="$1"
+shift
+script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+case "$unit" in
+  DivitMittal)
+    if [ -z "${GITHUB_TOKEN:-}" ]; then
+      if [ -n "${GITHUB_TOKEN_DIVITMITTAL:-}" ]; then
+        GITHUB_TOKEN="$GITHUB_TOKEN_DIVITMITTAL"
+      else
+        GITHUB_TOKEN="$(gh auth token)"
+      fi
+      export GITHUB_TOKEN
+    fi
+    ;;
+  DivitMittal-GitLab)
+    GITLAB_TOKEN="$("$script_dir/read-actions-secret" tofu_gitlab forge/tofu/gitlab.age GITLAB_TOKEN_DIVITMITTAL)"
+    export GITLAB_TOKEN
+    ;;
+  DivitMittal-Codeberg)
+    GITEA_TOKEN="$("$script_dir/read-actions-secret" tofu_codeberg forge/tofu/codeberg.age CODEBERG_TOKEN_DIVITMITTAL)"
+    export GITEA_TOKEN
+    ;;
+  DivitMittal-Gitea)
+    GITEA_TOKEN="$("$script_dir/read-actions-secret" tofu_gitea forge/tofu/gitea.age GITEA_TOKEN_DIVITMITTAL)"
+    export GITEA_TOKEN
+    ;;
+  DivitMittal-Sourcehut)
+    SRHT_TOKEN="$("$script_dir/read-actions-secret" tofu_sourcehut forge/tofu/sourcehut.age SOURCEHUT_TOKEN_DIVITMITTAL)"
+    export SRHT_TOKEN
+    ;;
+  *)
+    printf 'unknown unit: %s\n' "$unit" >&2
+    exit 64
+    ;;
+esac
+
+exec "$@"

@@ -1,26 +1,26 @@
-"""Schema and cross-file invariants for the terranix org data (terranix/orgs/*.nix).
+"""Schema, compiled-config, and secret-wiring invariants for terranix org units.
 
-The repositories module only checks descriptions and workflow_permissions at
-plan time, which needs a token and the state passphrase. These run in the
-sandbox, and also cover what plan can't see: the Actions secret map in
-terranix has to agree with the age sources decrypted by
-orgs/DivitMittal/terragrunt.hcl.
+Every unit compiles from `terranix/orgs/<Unit>.nix` (plus `terranix/lib/**` and
+`terranix/modules/**`) to a complete `config.tf.json`. These tests run offline
+in the Nix sandbox over every unit's compiled JSON, checking repo data schema,
+GitHub-specific rules, Actions secret-source agreement, and structural
+invariants on the generated OpenTofu configuration (providers, backend,
+encryption, and prevent_destroy).
 
-Paths come from the flake check: FORGE_LOCALS_<ORG> per org, FORGE_REPO_ROOT.
+Paths come from the flake check: FORGE_CONFIG_<ORG> per org.
 """
 import json
 import os
-import pathlib
 import re
 
 import pytest
 
 ORGS = {
-    "github": ("FORGE_LOCALS_GITHUB", {"public", "private"}),
-    "gitlab": ("FORGE_LOCALS_GITLAB", {"public", "private", "internal"}),
-    "codeberg": ("FORGE_LOCALS_CODEBERG", {"public", "private"}),
-    "gitea": ("FORGE_LOCALS_GITEA", {"public", "private"}),
-    "sourcehut": ("FORGE_LOCALS_SOURCEHUT", {"public", "private", "unlisted"}),
+    "github": ("FORGE_CONFIG_GITHUB", {"public", "private"}, "integrations/github", "github_repository"),
+    "gitlab": ("FORGE_CONFIG_GITLAB", {"public", "private", "internal"}, "gitlabhq/gitlab", "gitlab_project"),
+    "codeberg": ("FORGE_CONFIG_CODEBERG", {"public", "private"}, "go-gitea/gitea", "gitea_repository"),
+    "gitea": ("FORGE_CONFIG_GITEA", {"public", "private"}, "go-gitea/gitea", "gitea_repository"),
+    "sourcehut": ("FORGE_CONFIG_SOURCEHUT", {"public", "private", "unlisted"}, "wombelix/sourcehut", "sourcehut_repository"),
 }
 ALLOWED_KEYS = {
     "description", "homepage_url", "visibility", "topics", "delete_branch_on_merge",
@@ -39,28 +39,84 @@ def _env(var):
     return value
 
 
-def locals_for(org):
+def config_for(org):
     with open(_env(ORGS[org][0])) as f:
-        return json.load(f)["locals"]
+        return json.load(f)
+
+
+def locals_for(org):
+    return config_for(org)["locals"]
 
 
 @pytest.fixture(scope="module")
-def github():
-    return locals_for("github")
+def github_config():
+    return config_for("github")
 
 
 @pytest.fixture(scope="module")
-def secret_sources():
-    """Uncommented keys of `actions_secret_sources` in orgs/DivitMittal/terragrunt.hcl."""
-    hcl = (pathlib.Path(_env("FORGE_REPO_ROOT")) / "orgs/DivitMittal/terragrunt.hcl").read_text()
-    block = re.search(r"actions_secret_sources\s*=\s*\{(.*?)\n  \}", hcl, re.S)
-    assert block, "actions_secret_sources block not found in terragrunt.hcl"
-    sources = {}
-    for line in block.group(1).splitlines():
-        m = re.match(r'\s*([a-z0-9_]+)\s*=\s*"([^"]+)"', line)  # commented lines start with '#'
-        if m:
-            sources[m.group(1)] = m.group(2)
+def github(github_config):
+    return github_config["locals"]
+
+
+@pytest.fixture(scope="module")
+def secret_sources(github):
+    """Enabled `actions_secret_sources` map compiled into DivitMittal's config.tf.json."""
+    assert "actions_secret_sources" in github, "locals.actions_secret_sources missing from GitHub config.tf.json"
+    sources = github["actions_secret_sources"]
+    assert isinstance(sources, dict), f"locals.actions_secret_sources must be a dict, got {type(sources).__name__}"
     return sources
+
+
+# ------------------------------------------------------------ compiled config
+
+
+@pytest.mark.parametrize("org", ORGS)
+def test_unit_terraform_and_provider_config(org):
+    cfg = config_for(org)
+    expected_source = ORGS[org][2]
+
+    tf = cfg.get("terraform", {})
+    assert tf.get("required_version"), f"{org}: missing terraform.required_version"
+    assert tf.get("backend", {}).get("local", {}).get("path") == "terraform.tfstate", (
+        f"{org}: local backend must keep state at terraform.tfstate"
+    )
+
+    required_providers = tf.get("required_providers", {})
+    sources = {p.get("source") for p in required_providers.values() if isinstance(p, dict)}
+    assert expected_source in sources, f"{org}: missing required provider {expected_source!r} (got {sources})"
+
+    for provider_name, provider_cfg in cfg.get("provider", {}).items():
+        blocks = provider_cfg if isinstance(provider_cfg, list) else [provider_cfg]
+        for block in blocks:
+            assert "token" not in block, f"{org}: provider.{provider_name} must read token from env, not Nix"
+
+
+@pytest.mark.parametrize("org", ORGS)
+def test_repository_resources_prevent_destroy(org):
+    cfg = config_for(org)
+    repo_type = ORGS[org][3]
+    repo_resources = cfg.get("resource", {}).get(repo_type, {})
+    assert repo_resources, f"{org}: expected at least one {repo_type} resource block"
+    for name, resource in repo_resources.items():
+        lifecycle = resource.get("lifecycle", {})
+        assert lifecycle.get("prevent_destroy") is True, (
+            f"{org}: {repo_type}.{name} must set lifecycle.prevent_destroy = true"
+        )
+
+
+def test_github_encryption_config(github_config):
+    enc = github_config.get("terraform", {}).get("encryption")
+    assert enc, "GitHub unit must enable terraform.encryption"
+    assert enc["state"]["enforced"] is True, "default GitHub config must enforce state encryption"
+    assert "fallback" not in enc["state"], "default GitHub config must not include plaintext state fallback"
+    assert enc["plan"]["enforced"] is True, "GitHub config must enforce plan encryption"
+
+
+def test_github_actions_secret_data_source(github_config):
+    external = github_config.get("data", {}).get("external", {}).get("actions_secret")
+    assert external, "GitHub unit must define data.external.actions_secret"
+    assert external.get("for_each") == "${local.actions_secret_sources}"
+    assert external.get("program") == ["../../scripts/tofu-external-secret"]
 
 
 # ------------------------------------------------------------ every forge
@@ -107,7 +163,7 @@ def test_github_workflow_settings(github):
 
 
 def test_renames_import_an_existing_repo(github):
-    # main.tf imports a renamed repo under `renamed_from`, then renames it to the key.
+    # The GitHub repositories module imports a renamed repo under `renamed_from`, then renames it to the key.
     repos = github["repos"]
     lowered = {n.lower() for n in repos}
     for name, r in repos.items():
@@ -158,7 +214,7 @@ def test_pending_entries_are_not_also_active(github):
 
 
 def test_existing_variables_are_declared_somewhere(github):
-    # main.tf only imports existing_variables that are also in `variables`; anything else is a typo.
+    # The actions-environments module only imports existing_variables that are also in `variables`; anything else is a typo.
     for repo, env, cfg in environments(github):
         known = set(cfg.get("variables", {})) | set(cfg.get("pending_variables", []))
         stray = set(cfg.get("existing_variables", [])) - known
@@ -166,12 +222,11 @@ def test_existing_variables_are_declared_somewhere(github):
 
 
 def test_every_active_secret_has_an_age_source(github, secret_sources):
-    # Otherwise plan fails in modules/actions-environments with missing_secret_sources.
     for repo, env, cfg in environments(github):
         for name, source in cfg.get("secrets", {}).items():
             assert source in secret_sources, (
                 f"{repo}:{env}:{name} uses source {source!r}, which is not enabled in "
-                "actions_secret_sources (orgs/DivitMittal/terragrunt.hcl)"
+                "locals.actions_secret_sources (terranix/orgs/DivitMittal.nix)"
             )
 
 
@@ -185,7 +240,7 @@ def test_pending_secrets_have_no_enabled_source(github, secret_sources):
 def test_every_enabled_source_is_used(github, secret_sources):
     used = {s for _, _, cfg in environments(github) for s in cfg.get("secrets", {}).values()}
     unused = set(secret_sources) - used
-    assert not unused, f"actions_secret_sources decrypts unused secrets: {unused}"
+    assert not unused, f"locals.actions_secret_sources decrypts unused secrets: {unused}"
 
 
 def test_secret_sources_are_age_files(secret_sources):

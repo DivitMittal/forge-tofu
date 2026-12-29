@@ -1,7 +1,6 @@
-## Terranix data module for the DivitMittal GitHub organisation.
-## Compiled to `locals.tf.json` and consumed by `orgs/DivitMittal/main.tf`
-## as `local.repos`. This file is the canonical source of truth for the
-## DivitMittal repo list — edit here, then run `terragrunt plan`.
+## Terranix unit for the DivitMittal GitHub account.
+## Compiles to `config.tf.json` (symlinked to `orgs/DivitMittal/config.tf.json`
+## by the devshell). Edit here, then run `tofu -chdir=orgs/DivitMittal plan`.
 ##
 ## Schema (per repo): description, homepage_url, visibility, topics,
 ## delete_branch_on_merge. Optional: archived, has_issues, existing,
@@ -18,7 +17,85 @@ _: let
       archived = true;
       has_issues = false;
     };
+
+  archivedMovedRepos = [
+    "kanata-service"
+    "sync-android"
+    "sync-macOS"
+    "git-fun"
+    "employee-management"
+    "Hulk"
+    "playbooks-4-windows"
+    "professionalstay-site"
+    "Lagrangian-Reconstruction"
+  ];
 in {
+  imports = [
+    ../lib
+    ../modules/github
+  ];
+
+  forge = {
+    unit.name = "DivitMittal";
+    providers.github = {
+      enable = true;
+      owner = "DivitMittal";
+    };
+    encryption.enable = true;
+  };
+
+  ## Historical state moves (chained after the module -> root moved blocks in
+  ## terranix/modules/github/repositories.nix).
+  moved =
+    map (name: {
+      from = "github_repository.repos[\"${name}\"]";
+      to = "github_repository.archived[\"${name}\"]";
+    })
+    archivedMovedRepos
+    ++ [
+      {
+        from = "github_repository.repos[\"OS-nixCfg\"]";
+        to = "github_repository.repos[\"infra-nixCfg\"]";
+      }
+      {
+        from = "github_repository.repos[\"AudioResSwitcher-Raycast\"]";
+        to = "github_repository.repos[\"AudioResSwitcher-Launcher\"]";
+      }
+      {
+        from = "github_workflow_repository_permissions.repos[\"AudioResSwitcher-Raycast\"]";
+        to = "github_workflow_repository_permissions.repos[\"AudioResSwitcher-Launcher\"]";
+      }
+      {
+        from = "github_repository.repos[\"hammerspoon-nix\"]";
+        to = "github_repository.repos[\"TLTR-userspace\"]";
+      }
+      {
+        from = "github_workflow_repository_permissions.repos[\"hammerspoon-nix\"]";
+        to = "github_workflow_repository_permissions.repos[\"TLTR-userspace\"]";
+      }
+    ];
+
+  locals.actions_secret_sources = {
+    profile_readme_token = "forge/github/profile_readme.age";
+    awesome_github_token = "forge/github/awesome_stars.age";
+    awesome_codeberg_token = "forge/codeberg.age";
+    awesome_gitea_token = "forge/gitea.age";
+    awesome_gitlab_token = "forge/gitlab.age";
+
+    ## infra-nixCfg `dev` environment. ATTIC_TOKEN is the T2/T3 push token.
+    infra_nixcfg_attic_token = "homelab/attic-push.age";
+    ## Enable each source only when its age file exists, together with moving
+    ## its declaration from pending_secrets to secrets below.
+    # infra_nixcfg_cachix_auth_token  = "ci/infra-nixCfg/cachix_auth_token.age";
+    # infra_nixcfg_pat                = "ci/infra-nixCfg/pat.age";
+    # infra_nixcfg_ssh_private_key    = "ci/infra-nixCfg/ssh_private_key.age";
+    ## Tailscale provider outputs are encrypted directly to these two paths by
+    ## infra-nixCfg's `nix run .#tailscale-personal -- export-secrets` command.
+    infra_nixcfg_ts_oauth_client_id = "ci/infra-nixCfg/ts_oauth_client_id.age";
+    infra_nixcfg_ts_oauth_secret = "ci/infra-nixCfg/ts_oauth_secret.age";
+    # infra_nixcfg_attic_darwin_token = "ci/infra-nixCfg/attic_darwin_token.age";
+  };
+
   locals.repos = {
     ## ── Nix / Infrastructure ─────────────────────────────────────────────────
 
