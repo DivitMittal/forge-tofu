@@ -77,8 +77,8 @@ in {
               tea # Gitea instances (Codeberg, gitea.com)
               hut # SourceHut
               ;
-            ## OpenTofu with all Nix-pinned forge providers
-            inherit (config.packages) opentofu;
+            ## OpenTofu with all Nix-pinned forge providers + multi-unit runner
+            inherit (config.packages) opentofu forge-tofu;
             ## AI context
             inherit apm;
           }

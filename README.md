@@ -75,6 +75,17 @@ the unit's age token into its native provider environment variable (`GITLAB_TOKE
 ./scripts/with-forge-token DivitMittal-GitLab tofu -chdir=orgs/DivitMittal-GitLab plan
 ```
 
+For multi-unit runs across all (or selected) forges — refreshing each unit's
+`config.tf.json` symlink and injecting tokens automatically — use the `forge-tofu`
+flake app (also on `PATH` inside the devshell):
+
+```sh
+nix run . -- validate
+nix run . -- plan
+nix run . -- -u github -u gitlab plan
+nix run . -- -k plan          # continue across remaining units on error
+```
+
 To inspect a unit's compiled JSON directly:
 
 ```sh
