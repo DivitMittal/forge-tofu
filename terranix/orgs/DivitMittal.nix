@@ -94,8 +94,6 @@ in {
     infra_nixcfg_attic_token = "homelab/attic-push.age";
     ## Enable each source only when its age file exists, together with moving
     ## its declaration from pending_secrets to secrets below.
-    # infra_nixcfg_cachix_auth_token  = "ci/infra-nixCfg/cachix_auth_token.age";
-    # infra_nixcfg_pat                = "ci/infra-nixCfg/pat.age";
     # infra_nixcfg_ssh_private_key    = "ci/infra-nixCfg/ssh_private_key.age";
     ## Tailscale provider outputs are encrypted directly to these two paths by
     ## infra-nixCfg's `nix run .#tailscale-personal -- export-secrets` command.
