@@ -13,12 +13,10 @@
           "flake.nix"
           "flake.lock"
           "flake/**"
-          "modules/**"
           "orgs/**"
           "terranix/**"
           "tests/**"
           "scripts/**"
-          "root.hcl"
         ];
       };
       pull_request = push;

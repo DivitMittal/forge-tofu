@@ -17,7 +17,7 @@
           }
           {
             # --no-build above only evaluates; this runs org-data,
-            # github-state-encryption and the pre-commit hooks.
+            # github-state-encryption, tofu-validate and the pre-commit hooks.
             name = "Build checks";
             run = "nix -L flake check --impure";
           }

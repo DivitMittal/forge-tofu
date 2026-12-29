@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# OpenTofu External Key Provider (protocol v1) backed by scripts/read-actions-secret.
+# usage: tofu-key-provider <source-key> <secret-relative-path> [override-env-var]
+if [ "$#" -lt 2 ] || [ "$#" -gt 3 ]; then
+  printf 'usage: %s <source-key> <secret-relative-path> [override-env-var]\n' "$0" >&2
+  exit 64
+fi
+
+source_key="$1"
+secret_path="$2"
+override_var="${3:-}"
+script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+# Step 1: Protocol header (must be emitted before reading stdin metadata).
+printf '{"magic":"OpenTofu-External-Key-Provider","version":1}\n'
+
+# Step 2: Drain input metadata from stdin (null on initial encrypt or legacy
+# passphrase-only pbkdf2 states; {"external_data":...} otherwise).
+cat >/dev/null
+
+# Step 3: Decrypt passphrase via read-actions-secret (never placeholder, >= 32 chars).
+passphrase="$("$script_dir/read-actions-secret" "$source_key" "$secret_path" ${override_var:+"$override_var"})"
+
+if [[ "$passphrase" == PLACEHOLDER__MISSING_SECRET__* ]]; then
+  printf 'refusing to use placeholder secret as state encryption passphrase (%s)\n' "$source_key" >&2
+  exit 78
+fi
+
+if [ "${#passphrase}" -lt 32 ]; then
+  printf 'state passphrase (%s) must be at least 32 characters (got %d)\n' "$source_key" "${#passphrase}" >&2
+  exit 78
+fi
+
+# Base64 output contains only [A-Za-z0-9+/=], so it is safe to embed in JSON directly.
+key_b64="$(printf '%s' "$passphrase" | base64 | tr -d '\n\r')"
+
+printf '{"keys":{"encryption_key":"%s","decryption_key":"%s"},"meta":{"external_data":{}}}\n' \
+  "$key_b64" "$key_b64"

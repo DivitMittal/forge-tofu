@@ -34,12 +34,10 @@ jobs:
     - flake.nix
     - flake.lock
     - flake/**
-    - modules/**
     - orgs/**
     - terranix/**
     - tests/**
     - scripts/**
-    - root.hcl
   push:
     branches:
     - main
@@ -47,10 +45,8 @@ jobs:
     - flake.nix
     - flake.lock
     - flake/**
-    - modules/**
     - orgs/**
     - terranix/**
     - tests/**
     - scripts/**
-    - root.hcl
   workflow_dispatch: {}

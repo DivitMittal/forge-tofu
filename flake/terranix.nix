@@ -1,39 +1,50 @@
-## Expose terranix-generated Terraform JSON as flake packages.
-## Each org's data module lives at `terranix/orgs/<Org>.nix` and compiles to a
-## `config.tf.json` derivation. Terragrunt invokes `nix build` for the matching
-## package and drops the result next to the org's Terraform files as
-## `locals.tf.json` (see `orgs/<Org>/terragrunt.hcl`).
+## Expose Nix-pinned OpenTofu (with all forge providers) and terranix-compiled
+## `config.tf.json` derivations per org unit.
 ##
 ## Build manually for inspection:
-##   nix build .#divitmittal-locals --print-out-paths | xargs cat | jq
-##   nix build .#divitmittal-gitea-locals --print-out-paths | xargs cat | jq
+##   nix build .#divitmittal-config --print-out-paths | xargs cat | jq
+##   nix build .#divitmittal-gitea-config --print-out-paths | xargs cat | jq
 {inputs, ...}: {
   # Pass the perSystem pkgs (nixpkgs-26.05-darwin on x86_64-darwin) rather than
   # `system`, which would make terranix import its own nixpkgs input.
-  perSystem = {pkgs, ...}: {
-    packages.divitmittal-locals = inputs.terranix.lib.terranixConfiguration {
-      inherit pkgs;
-      modules = [../terranix/orgs/DivitMittal.nix];
+  perSystem = {pkgs, ...}: let
+    sourcehutProvider = pkgs.terraform-providers.mkProvider {
+      owner = "wombelix";
+      repo = "terraform-provider-sourcehut";
+      rev = "v1.0.1";
+      version = "1.0.1";
+      hash = "sha256-XxSWy9rn+rdkWbBmJh9CsfMWs9hx/4Od3BjmojLMY5k=";
+      vendorHash = "sha256-hBGDq/0mmPHwIgWpDX6bHrYtSCGKZcyVR0Uth7+xI6Q=";
+      homepage = "https://registry.terraform.io/providers/wombelix/sourcehut";
+      spdx = "MPL-2.0";
     };
 
-    packages.divitmittal-gitlab-locals = inputs.terranix.lib.terranixConfiguration {
-      inherit pkgs;
-      modules = [../terranix/orgs/DivitMittal-GitLab.nix];
-    };
+    opentofu = pkgs.opentofu.withPlugins (p: [
+      p.integrations_github
+      p.gitlabhq_gitlab
+      p.go-gitea_gitea
+      p.hashicorp_external
+      sourcehutProvider
+    ]);
 
-    packages.divitmittal-codeberg-locals = inputs.terranix.lib.terranixConfiguration {
-      inherit pkgs;
-      modules = [../terranix/orgs/DivitMittal-Codeberg.nix];
-    };
+    mkUnitConfig = modules:
+      inputs.terranix.lib.terranixConfiguration {
+        inherit pkgs modules;
+      };
+  in {
+    packages = {
+      inherit opentofu;
 
-    packages.divitmittal-gitea-locals = inputs.terranix.lib.terranixConfiguration {
-      inherit pkgs;
-      modules = [../terranix/orgs/DivitMittal-Gitea.nix];
-    };
+      divitmittal-config = mkUnitConfig [../terranix/orgs/DivitMittal.nix];
+      divitmittal-config-migration = mkUnitConfig [
+        ../terranix/orgs/DivitMittal.nix
+        {forge.encryption.allowPlaintextStateMigration = true;}
+      ];
 
-    packages.divitmittal-sourcehut-locals = inputs.terranix.lib.terranixConfiguration {
-      inherit pkgs;
-      modules = [../terranix/orgs/DivitMittal-Sourcehut.nix];
+      divitmittal-gitlab-config = mkUnitConfig [../terranix/orgs/DivitMittal-GitLab.nix];
+      divitmittal-codeberg-config = mkUnitConfig [../terranix/orgs/DivitMittal-Codeberg.nix];
+      divitmittal-gitea-config = mkUnitConfig [../terranix/orgs/DivitMittal-Gitea.nix];
+      divitmittal-sourcehut-config = mkUnitConfig [../terranix/orgs/DivitMittal-Sourcehut.nix];
     };
   };
 }

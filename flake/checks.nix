@@ -5,20 +5,25 @@
     pkgs,
     config,
     ...
-  }: {
-    ## Schema and secret-wiring invariants over every org's terranix output.
+  }: let
+    unitConfigs = {
+      DivitMittal = config.packages.divitmittal-config;
+      DivitMittal-migration = config.packages.divitmittal-config-migration;
+      DivitMittal-GitLab = config.packages.divitmittal-gitlab-config;
+      DivitMittal-Codeberg = config.packages.divitmittal-codeberg-config;
+      DivitMittal-Gitea = config.packages.divitmittal-gitea-config;
+      DivitMittal-Sourcehut = config.packages.divitmittal-sourcehut-config;
+    };
+  in {
+    ## Schema, compiled-config and secret-wiring invariants over every unit's config.tf.json.
     checks.org-data =
       pkgs.runCommand "forge-org-data" {
         nativeBuildInputs = [(pkgs.python3.withPackages (ps: [ps.pytest]))];
-        FORGE_LOCALS_GITHUB = config.packages.divitmittal-locals;
-        FORGE_LOCALS_GITLAB = config.packages.divitmittal-gitlab-locals;
-        FORGE_LOCALS_CODEBERG = config.packages.divitmittal-codeberg-locals;
-        FORGE_LOCALS_GITEA = config.packages.divitmittal-gitea-locals;
-        FORGE_LOCALS_SOURCEHUT = config.packages.divitmittal-sourcehut-locals;
-        FORGE_REPO_ROOT = pkgs.lib.fileset.toSource {
-          root = ../.;
-          fileset = ../orgs/DivitMittal/terragrunt.hcl;
-        };
+        FORGE_CONFIG_GITHUB = config.packages.divitmittal-config;
+        FORGE_CONFIG_GITLAB = config.packages.divitmittal-gitlab-config;
+        FORGE_CONFIG_CODEBERG = config.packages.divitmittal-codeberg-config;
+        FORGE_CONFIG_GITEA = config.packages.divitmittal-gitea-config;
+        FORGE_CONFIG_SOURCEHUT = config.packages.divitmittal-sourcehut-config;
       } ''
         ## A copy keeps pytest's rootdir out of /nix/store.
         cp ${../tests/test_org_data.py} test_org_data.py
@@ -26,13 +31,38 @@
         touch "$out"
       '';
 
+    ## Plaintext-state migration, encrypted plans, key-provider guardrails and plaintext rejection.
     checks.github-state-encryption =
       pkgs.runCommand "github-state-encryption" {
-        nativeBuildInputs = [pkgs.python3 pkgs.opentofu];
+        nativeBuildInputs = [pkgs.python3 config.packages.opentofu];
       } ''
         export HOME="$TMPDIR/home"
         mkdir -p "$HOME"
-        python3 ${../tests/check-state-encryption.py} ${../orgs/DivitMittal/terragrunt.hcl}
+        python3 ${../tests/check-state-encryption.py} \
+          ${config.packages.divitmittal-config} \
+          ${config.packages.divitmittal-config-migration} \
+          ${../scripts}
+        touch "$out"
+      '';
+
+    ## Offline provider & schema validation for every compiled unit using Nix-pinned providers.
+    checks.tofu-validate =
+      pkgs.runCommand "forge-tofu-validate" {
+        nativeBuildInputs = [config.packages.opentofu];
+      } ''
+        export HOME="$TMPDIR/home"
+        mkdir -p "$HOME"
+        ${pkgs.lib.concatStringsSep "\n" (
+          pkgs.lib.mapAttrsToList (name: cfg: ''
+            echo "==> Validating ${name}"
+            unit_dir="$TMPDIR/validate/${name}"
+            mkdir -p "$unit_dir"
+            cp ${cfg} "$unit_dir/config.tf.json"
+            tofu -chdir="$unit_dir" init -backend=false -input=false -no-color
+            tofu -chdir="$unit_dir" validate -no-color
+          '')
+          unitConfigs
+        )}
         touch "$out"
       '';
 
