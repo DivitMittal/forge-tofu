@@ -22,7 +22,7 @@ in {
     passphraseSecretPath = lib.mkOption {
       type = lib.types.str;
       default = "forge/tofu/github-state-passphrase.age";
-      description = "Relative path inside infra-nixCfg-secrets/secrets/ for the passphrase age file.";
+      description = "Relative path inside secrets/secrets/ for the passphrase age file.";
     };
 
     passphraseOverrideEnv = lib.mkOption {
